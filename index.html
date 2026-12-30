@@ -174,9 +174,9 @@
     // =========================================================
     // 1. DONNÉES, AGENTS & CONFIGURATION GLOBALE
     // =========================================================
-    const MJ_PIN = "202627";
+    const MJ_PIN = "2027";
     const FINAL_WORD = "SYNCHRONE";
-    const STORAGE_KEY = "chronos0_2027_state_v6";
+    const STORAGE_KEY = "chronos0_2027_state_v7";
     const MISSION_DURATION = 150; // 2 min 30
     const BOMB_DURATION = 1800; // 30 minutes en secondes
 
@@ -202,7 +202,7 @@
       7: { name: "E7 : Le mime" }, 8: { name: "E8 : La grille fantôme" },
       9: { name: "E9 : Le coffre à indices" }, 10: { name: "E10 : Mots interdits" }
     };
-    const ROUNDS = [[[9, ["Frite", "Cheap"], "Salon"], [8, ["Blatz", "Valentine"], "Canapé"], [2, ["Manon", "Lejla"], "Salle de bain"], [5, ["Kenan", "Kassandre"], "Balcon"], [6, ["Apo"], "Zone MJ"]], [[10, ["Blatz", "Apo"], "Canapé"], [8, ["Manon", "Cheap"], "Salle de bain"], [4, ["Kenan", "Valentine"], "Balcon"], [1, ["Kassandre", "Lejla"], "Chambre"], [6, ["Frite"], "Zone MJ"]], [[7, ["Manon", "Frite"], "Salle de bain"], [2, ["Kenan", "Apo"], "Balcon"], [4, ["Kassandre", "Cheap"], "Chambre"], [10, ["Lejla", "Valentine"], "Salon"], [6, ["Blatz"], "Zone MJ"]], [[7, ["Kenan", "Blatz"], "Balcon"], [3, ["Kassandre", "Frite"], "Chambre"], [9, ["Lejla", "Apo"], "Salon"], [5, ["Valentine", "Cheap"], "Canapé"], [6, ["Manon"], "Zone MJ"]], [[10, ["Kassandre", "Manon"], "Chambre"], [3, ["Lejla", "Blatz"], "Salon"], [2, ["Valentine", "Frite"], "Canapé"], [1, ["Cheap", "Apo"], "Salle de bain"], [6, ["Kenan"], "Zone MJ"]], [[8, ["Lejla", "Kenan"], "Salon"], [9, ["Valentine", "Manon"], "Canapé"], [2, ["Cheap", "Blatz"], "Salle de bain"], [5, ["Apo", "Frite"], "Balcon"], [6, ["Kassandre"], "Zone MJ"]], [[7, ["Valentine", "Kassandre"], "Canapé"], [3, ["Cheap", "Kenan"], "Salle de bain"], [4, ["Apo", "Manon"], "Balcon"], [1, ["Frite", "Blatz"], "Chambre"], [6, ["Lejla"], "Zone MJ"]], [[7, ["Cheap", "Lejla"], "Salle de bain"], [8, ["Apo", "Kassandre"], "Balcon"], [10, ["Frite", "Kenan"], "Chambre"], [5, ["Blatz", "Manon"], "Salon"], [6, ["Valentine"], "Zone MJ"]], [[3, ["Apo", "Valentine"], "Balcon"], [4, ["Frite", "Lejla"], "Chambre"], [9, ["Blatz", "Kassandre"], "Salon"], [1, ["Manon", "Kenan"], "Canapé"], [6, ["Cheap"], "Zone MJ"]]];
+    const ROUNDS = [[[10, ["Frite", "Cheap"], "Salon"], [8, ["Blatz", "Valentine"], "Canapé"], [2, ["Manon", "Lejla"], "Salle de bain"], [5, ["Kenan", "Kassandre"], "Balcon"], [6, ["Apo"], "Zone MJ"]], [[10, ["Blatz", "Apo"], "Canapé"], [8, ["Manon", "Cheap"], "Salle de bain"], [4, ["Kenan", "Valentine"], "Balcon"], [1, ["Kassandre", "Lejla"], "Chambre"], [6, ["Frite"], "Zone MJ"]], [[7, ["Manon", "Frite"], "Salle de bain"], [2, ["Kenan", "Apo"], "Balcon"], [4, ["Kassandre", "Cheap"], "Chambre"], [10, ["Lejla", "Valentine"], "Salon"], [6, ["Blatz"], "Zone MJ"]], [[7, ["Kenan", "Blatz"], "Balcon"], [3, ["Kassandre", "Frite"], "Chambre"], [1, ["Lejla", "Apo"], "Salon"], [5, ["Valentine", "Cheap"], "Canapé"], [6, ["Manon"], "Zone MJ"]], [[10, ["Kassandre", "Manon"], "Chambre"], [3, ["Lejla", "Blatz"], "Salon"], [2, ["Valentine", "Frite"], "Canapé"], [1, ["Cheap", "Apo"], "Salle de bain"], [6, ["Kenan"], "Zone MJ"]], [[8, ["Lejla", "Kenan"], "Salon"], [3, ["Valentine", "Manon"], "Canapé"], [2, ["Cheap", "Blatz"], "Salle de bain"], [5, ["Apo", "Frite"], "Balcon"], [6, ["Kassandre"], "Zone MJ"]], [[7, ["Valentine", "Kassandre"], "Canapé"], [3, ["Cheap", "Kenan"], "Salle de bain"], [4, ["Apo", "Manon"], "Balcon"], [1, ["Frite", "Blatz"], "Chambre"], [6, ["Lejla"], "Zone MJ"]], [[7, ["Cheap", "Lejla"], "Salle de bain"], [8, ["Apo", "Kassandre"], "Balcon"], [10, ["Frite", "Kenan"], "Chambre"], [5, ["Blatz", "Manon"], "Salon"], [6, ["Valentine"], "Zone MJ"]], [[3, ["Apo", "Valentine"], "Balcon"], [4, ["Frite", "Lejla"], "Chambre"], [2, ["Blatz", "Kassandre"], "Salon"], [1, ["Manon", "Kenan"], "Canapé"], [6, ["Cheap"], "Zone MJ"]]];
     const SCHEDULES = {};
     ROUNDS.forEach((groups, r) => groups.forEach(([task, members, room]) => members.forEach(n => {
       (SCHEDULES[n] = SCHEDULES[n] || []).push({ tour: r + 1, task, members, room,
@@ -270,8 +270,10 @@
       if (state.mazePos === 24) return completeTask();
       document.getElementById("maze").innerHTML = mazeGrid();
     }
-    const WORDS = ["TIME","LOUP","JADE","NOIX","FEUX","ZERO","CODE","PILE","VASE","MINE"];
-    const wordOf = (tour, n) => WORDS[(tour * 3 + AGENTS[n].pos) % WORDS.length];
+    const WORDS = ["TIME","LOUP","JADE","NOIX","FEUX","ZERO","CODE","PILE","VASE","MINE","LUNE","ROBE","GANT","DUNE","PONT","CLEF"];
+    // rang de l'agent parmi tous les passages d'une épreuve : aucun mot n'est réutilisé
+    const slot = (task, tour, n) => ROUNDS.flatMap((g, r) => g.filter(x => x[0] === task).flatMap(x => x[1].map(p => (r + 1) + p))).indexOf(tour + n);
+    const wordOf = (tour, n) => WORDS[slot(4, tour, n)];
 
     const ACTIONS = ["Pingouin","Dentiste","Surf","Vampire","Jongleur","Robot","Pêche","Yoga","Boxe","Violon","Kangourou","Selfie","Plongée","Cow-boy","Zombie","Repassage"];
     function mime(seed) { const r = rng(seed), grid = shuffle([...ACTIONS], r).slice(0, 12); return { grid, picks: shuffle([...grid], r).slice(0, 3) }; }
@@ -291,11 +293,7 @@
       if (++state.seq === 3) return completeTask();
       showToast(`Bien ! ${state.seq}/3`, "success");
     }
-    function vault(seed) {
-      const r = rng(seed), [a, b, c, d] = [0,0,0,0].map(() => int(r, 0, 9));
-      return { code: `${a}${b}${c}${d}`, sums: [`1er + 2e = ${a+b}`, `3e + 4e = ${c+d}`], diffs: [`1er − 2e = ${a-b}`, `3e − 4e = ${c-d}`] };
-    }
-    const TABOO = [["PLAGE","sable, mer, vacances"],["VOLCAN","lave, montagne, feu"],["MARIAGE","bague, robe, église"],["FRIGO","froid, cuisine, manger"],["PIRATE","bateau, trésor, perroquet"],["NEIGE","blanc, hiver, ski"],["MINUIT","heure, nuit, douze"],["CHAMPAGNE","boire, bulles, bouteille"],["DENTISTE","dent, carie, bouche"]];
+    const TABOO = [["PLAGE","sable, mer, vacances"],["VOLCAN","lave, montagne, feu"],["MARIAGE","bague, robe, église"],["FRIGO","froid, cuisine, manger"],["PIRATE","bateau, trésor, perroquet"],["NEIGE","blanc, hiver, ski"],["MINUIT","heure, nuit, douze"],["CHAMPAGNE","boire, bulles, bouteille"],["DENTISTE","dent, carie, bouche"],["BOUGIE","cire, flamme, anniversaire"],["AVION","voler, ciel, pilote"],["CHOCOLAT","cacao, sucre, noir"],["FANTOME","drap, peur, mort"],["GUITARE","corde, musique, jouer"],["PINGOUIN","froid, oiseau, banquise"],["SAPIN","arbre, vert, cadeaux"]];
     const COLORS = { ROUGE: "#ef4444", BLEU: "#3b82f6", VERT: "#22c55e", JAUNE: "#ca8a04", NOIR: "#1e293b", BLANC: "#94a3b8" };
     const nb = (w, c) => w.filter(x => x === c).length;
     const BOOKS = [
@@ -641,7 +639,14 @@
     // =========================================================
     // 6. ÉPREUVES EN MIROIR & TIMER 2:30
     // =========================================================
+    const mjKey = () => "chronos_v7_mj_joue_" + state.agent;
     function openTask(idx) {
+      if (!mjPreviewAgent && SCHEDULES[state.agent][idx].task === 6) {
+        try {
+          if (localStorage.getItem(mjKey())) return showToast("Face-à-face déjà joué : une seule tentative.", "error");
+          localStorage.setItem(mjKey(), "1");
+        } catch (e) {}
+      }
       currentTourIndex = idx;
       state.calcDisplay = "0";
       state.mazePos = 0;
@@ -765,17 +770,12 @@
       } else if (item.task === 8) {
         bodyHtml = card(`Motif de ${prev} : décris-le sans montrer`, gridHTML(pattern(theirs)))
           + card(`Ta grille : reproduis le motif que décrit ${next}`, gridHTML(state.cells, true) + `<button type="button" onclick="checkGrid(${mine})" class="mt-3 px-6 ${btn}">Valider</button>`);
-      } else if (item.task === 9) {
-        const lines = a => a.map(x => `<p class="text-white font-bold">${x}</p>`).join("");
-        bodyHtml = card("Tes indices (ton code a 4 chiffres)", lines(vault(mine).sums))
-          + card(`Indices à lire à ${prev}`, lines(vault(theirs).diffs))
-          + form(vault(mine).code, "Ton code");
       } else if (item.task === 10) {
-        const [word, banned] = TABOO[AGENTS[prev].pos - 1];
+        const [word, banned] = TABOO[slot(10, tour, prev)];
         bodyHtml = card(`Fais deviner à ${prev}`, `<b class="text-2xl text-white">${word}</b><p class="text-xs text-cyber-red mt-2">Interdits : ${banned}</p>`)
-          + card(`Devine le mot que te fait deviner ${next}`, "") + form(TABOO[AGENTS[name].pos - 1][0], "Ton mot");
+          + card(`Devine le mot que te fait deviner ${next}`, "") + form(TABOO[slot(10, tour, name)][0], "Ton mot");
       } else {
-        bodyHtml = card("Posez vos téléphones face cachée", `<p class="text-sm text-white">Au top du MJ, sans montre ni comptage à voix haute, lève la main quand tu penses que <b>20,27 secondes</b> sont passées. Marge : 2 secondes, 3 essais.</p>`)
+        bodyHtml = card("Posez vos téléphones face cachée", `<p class="text-sm text-white">Au top du MJ, sans montre ni comptage à voix haute, lève la main quand tu penses que <b>20,27 secondes</b> sont passées. Marge : 2 secondes, un seul essai.</p>`)
           + form(MJ_PIN, "Validation MJ").replace('type="text"', 'type="password"');
       }
 
@@ -968,12 +968,17 @@
         </tr>
       `).join("");
 
+      const answers = ROUNDS.map((g, r) => `<details class="border border-slate-800 rounded-lg p-2"><summary class="font-bold text-white">Solutions tour ${r + 1}</summary>${g.map(([t, m]) => `<p class="mt-2 text-cyber-amber">${TASK_META[t].name}</p>${m.map(n => `<p class="text-slate-300 break-words">${n} : <b class="text-cyber-green">${solution(t, r + 1, n)}</b></p>`).join("")}`).join("")}</details>`).join("");
+      const force = appView === "task" && !mjPreviewAgent ? `<button onclick="closeMjModal(); completeTask();" class="w-full py-3 rounded-xl bg-cyber-green text-slate-950 font-bold">Bug : valider l'épreuve en cours</button>` : "";
+
       const label = (t, room) => `${TASK_META[t].name} (${room})`;
       const routes = Object.keys(AGENTS).map(n => `<details class="border border-slate-800 rounded-lg p-2"><summary class="font-bold text-white">${n}</summary>${SCHEDULES[n].map(x => `<p class="mt-1 text-slate-300">T${x.tour} · ${label(x.task, x.room)} avec <b class="text-cyber-cyan">${x.partner}</b></p>`).join("")}</details>`).join("");
       const rounds = ROUNDS.map((g, r) => `<details class="border border-slate-800 rounded-lg p-2"><summary class="font-bold text-white">Tour ${r + 1}${" · tu joues avec " + g.find(x => x[0] === 6)[1][0]}</summary>${g.map(([t, m, room]) => `<p class="mt-1 text-slate-300">${label(t, room)} : ${m.join(", ")}</p>`).join("")}</details>`).join("");
 
       document.getElementById("mj-modal-content").innerHTML = `
         <div class="space-y-4 text-xs">
+          ${force}
+          <div class="space-y-1"><div class="font-bold text-cyber-green">Solutions de secours</div>${answers}</div>
           <div class="grid grid-cols-2 gap-2"><button onclick="toggleBombTimer(); closeMjModal();" class="py-3 rounded-xl border border-cyber-red text-cyber-red font-bold">Bombe : pause / reprise</button><button onclick="resetBomb(); closeMjModal();" class="py-3 rounded-xl border border-slate-600 text-slate-200 font-bold">Bombe : reset 30:00</button></div>
           <button onclick="mjChrono(this)" class="w-full py-3 rounded-xl border border-cyber-amber text-cyber-amber font-bold">Chrono E6 : démarrer (cible 20,27 s)</button>
           <div class="space-y-1"><div class="font-bold text-cyber-amber">Trajet de chaque agent</div>${routes}</div>
@@ -995,6 +1000,25 @@
       modal.classList.remove("hidden");
     }
 
+    function mazePath(open) {
+      const go = (c, from, path) => {
+        if (c === 24) return path;
+        for (const [d, a] of [[-5,"↑"],[5,"↓"],[-1,"←"],[1,"→"]]) {
+          const n = c + d;
+          if (n === from || !open.has(Math.min(c, n) + "-" + Math.max(c, n))) continue;
+          const found = go(n, c, path + a);
+          if (found) return found;
+        }
+      };
+      return go(0, -1, "");
+    }
+    function solution(task, tour, n) {
+      const seed = seedOf(tour, n);
+      return { 1: () => runes(seed).answer, 2: () => calc(seed).answer, 3: () => mazePath(maze(seed)), 4: () => wordOf(tour, n),
+        5: () => "fil n° " + wires(tour, n).correct, 6: () => MJ_PIN, 7: () => mime(seed).picks.join(" → "),
+        8: () => "cases (ligne-colonne) " + pattern(seed).map(k => `${Math.floor(k / 4) + 1}-${k % 4 + 1}`).join(", "),
+        10: () => TABOO[slot(10, tour, n)][0] }[task]();
+    }
     let chronoStart = 0;
     function mjChrono(b) {
       if (!chronoStart) { chronoStart = Date.now(); b.textContent = "En cours… toucher à chaque main levée"; b.ondblclick = () => { chronoStart = 0; b.textContent = "Chrono E6 : démarrer"; }; return; }
