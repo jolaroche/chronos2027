@@ -181,15 +181,15 @@
     const BOMB_DURATION = 1800; // 30 minutes en secondes
 
     const AGENTS = {
-      Apopolopopo:       { pass: "A7X9", letter: "S", pos: 1 },
-      Frite:     { pass: "F4K2", letter: "Y", pos: 2 },
-      Blatz:     { pass: "B8M1", letter: "N", pos: 3 },
-      Manon:     { pass: "M3P6", letter: "C", pos: 4 },
-      Kenan:     { pass: "K9Q5", letter: "H", pos: 5 },
-      Kassandre: { pass: "K2R8", letter: "R", pos: 6 },
-      Lejla:     { pass: "L5T4", letter: "O", pos: 7 },
-      Valentine: { pass: "V6W3", letter: "N", pos: 8 },
-      Cheap:     { pass: "C1Z7", letter: "E", pos: 9 }
+      Apopolopopo:  { pass: "A7X9", letter: "S", pos: 1 },
+      Frite:       { pass: "F4K2", letter: "Y", pos: 2 },
+      Blatz:       { pass: "B8M1", letter: "N", pos: 3 },
+      Man:       { pass: "M3P6", letter: "C", pos: 4 },
+      Keno:       { pass: "K9Q5", letter: "H", pos: 5 },
+      Kasskass:   { pass: "K2R8", letter: "R", pos: 6 },
+      Lejlo:       { pass: "L5T4", letter: "O", pos: 7 },
+      Valentina:   { pass: "V6W3", letter: "N", pos: 8 },
+      Cheap:       { pass: "C1Z7", letter: "E", pos: 9 }
     };
 
     const TASK_META = {
@@ -202,7 +202,7 @@
       7: { name: "E7 : Le mime" }, 8: { name: "E8 : La grille fantôme" },
       9: { name: "E9 : Le coffre à indices" }, 10: { name: "E10 : Mots interdits" }
     };
-    const ROUNDS = [[[10, ["Frite", "Cheap"], "Salon"], [8, ["Blatz", "Valentine"], "Canapé"], [2, ["Manon", "Lejla"], "Salle de bain"], [5, ["Kenan", "Kassandre"], "Balcon"], [6, ["Apo"], "Zone MJ"]], [[10, ["Blatz", "Apo"], "Canapé"], [8, ["Manon", "Cheap"], "Salle de bain"], [4, ["Kenan", "Valentine"], "Balcon"], [1, ["Kassandre", "Lejla"], "Chambre"], [6, ["Frite"], "Zone MJ"]], [[7, ["Manon", "Frite"], "Salle de bain"], [2, ["Kenan", "Apo"], "Balcon"], [4, ["Kassandre", "Cheap"], "Chambre"], [10, ["Lejla", "Valentine"], "Salon"], [6, ["Blatz"], "Zone MJ"]], [[7, ["Kenan", "Blatz"], "Balcon"], [3, ["Kassandre", "Frite"], "Chambre"], [1, ["Lejla", "Apo"], "Salon"], [5, ["Valentine", "Cheap"], "Canapé"], [6, ["Manon"], "Zone MJ"]], [[10, ["Kassandre", "Manon"], "Chambre"], [3, ["Lejla", "Blatz"], "Salon"], [2, ["Valentine", "Frite"], "Canapé"], [1, ["Cheap", "Apo"], "Salle de bain"], [6, ["Kenan"], "Zone MJ"]], [[8, ["Lejla", "Kenan"], "Salon"], [3, ["Valentine", "Manon"], "Canapé"], [2, ["Cheap", "Blatz"], "Salle de bain"], [5, ["Apo", "Frite"], "Balcon"], [6, ["Kassandre"], "Zone MJ"]], [[7, ["Valentine", "Kassandre"], "Canapé"], [3, ["Cheap", "Kenan"], "Salle de bain"], [4, ["Apo", "Manon"], "Balcon"], [1, ["Frite", "Blatz"], "Chambre"], [6, ["Lejla"], "Zone MJ"]], [[7, ["Cheap", "Lejla"], "Salle de bain"], [8, ["Apo", "Kassandre"], "Balcon"], [10, ["Frite", "Kenan"], "Chambre"], [5, ["Blatz", "Manon"], "Salon"], [6, ["Valentine"], "Zone MJ"]], [[3, ["Apo", "Valentine"], "Balcon"], [4, ["Frite", "Lejla"], "Chambre"], [2, ["Blatz", "Kassandre"], "Salon"], [1, ["Manon", "Kenan"], "Canapé"], [6, ["Cheap"], "Zone MJ"]]];
+    const ROUNDS = [[[10, ["Frite", "Cheap"], "Salon"], [8, ["Blatz", "Valentina"], "Canapé"], [2, ["Man", "Lejlo"], "Salle de bain"], [5, ["Keno", "Kasskass"], "Balcon"], [6, ["Apopolopopo"], "Zone MJ"]], [[10, ["Blatz", "Apo"], "Canapé"], [8, ["Man", "Cheap"], "Salle de bain"], [4, ["Keno", "Valentina"], "Balcon"], [1, ["Kasskass", "Lejlo"], "Chambre"], [6, ["Frite"], "Zone MJ"]], [[7, ["Man", "Frite"], "Salle de bain"], [2, ["Keno", "Apopolopopo"], "Balcon"], [4, ["Kasskass", "Cheap"], "Chambre"], [10, ["Lejlo", "Valentina"], "Salon"], [6, ["Blatz"], "Zone MJ"]], [[7, ["Keno", "Blatz"], "Balcon"], [3, ["Kasskass", "Frite"], "Chambre"], [1, ["Lejlo", "Apopolopopo"], "Salon"], [5, ["Valentina", "Cheap"], "Canapé"], [6, ["Man"], "Zone MJ"]], [[10, ["Kasskass", "Man"], "Chambre"], [3, ["Lejlo", "Blatz"], "Salon"], [2, ["Valentina", "Frite"], "Canapé"], [1, ["Cheap", "Apopolopopo"], "Salle de bain"], [6, ["Keno"], "Zone MJ"]], [[8, ["Lejlo", "Keno"], "Salon"], [3, ["Valentina", "Man"], "Canapé"], [2, ["Cheap", "Blatz"], "Salle de bain"], [5, ["Apopolopopo", "Frite"], "Balcon"], [6, ["Kasskass"], "Zone MJ"]], [[7, ["Valentina", "Kasskass"], "Canapé"], [3, ["Cheap", "Keno"], "Salle de bain"], [4, ["Apopolopopo", "Man"], "Balcon"], [1, ["Frite", "Blatz"], "Chambre"], [6, ["Lejlo"], "Zone MJ"]], [[7, ["Cheap", "Lejlo"], "Salle de bain"], [8, ["Apopolopopo", "Kasskass"], "Balcon"], [10, ["Frite", "Keno"], "Chambre"], [5, ["Blatz", "Man"], "Salon"], [6, ["Valentina"], "Zone MJ"]], [[3, ["Apopolopopo", "Valentina"], "Balcon"], [4, ["Frite", "Lejlo"], "Chambre"], [2, ["Blatz", "Kasskass"], "Salon"], [1, ["Man", "Keno"], "Canapé"], [6, ["Cheap"], "Zone MJ"]]];
     const SCHEDULES = {};
     ROUNDS.forEach((groups, r) => groups.forEach(([task, members, room]) => members.forEach(n => {
       (SCHEDULES[n] = SCHEDULES[n] || []).push({ tour: r + 1, task, members, room,
