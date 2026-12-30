@@ -174,11 +174,11 @@
     // =========================================================
     // 1. DONNÉES, AGENTS & CONFIGURATION GLOBALE
     // =========================================================
-    const MJ_PIN = "2027";
+    const MJ_PIN = "J0M1";
     const FINAL_WORD = "SYNCHRONE";
-    const STORAGE_KEY = "chronos0_2027_state_v7";
-    const MISSION_DURATION = 150; // 2 min 30
-    const BOMB_DURATION = 1800; // 30 minutes en secondes
+    const STORAGE_KEY = "chronos0_2027_state_v9";
+    const MISSION_DURATION = 180; // 3 minutes
+    const BOMB_DURATION = 2100; // 35 minutes en secondes
 
     const AGENTS = {
       Apopolopopo:  { pass: "A7X9", letter: "S", pos: 1 },
@@ -202,7 +202,7 @@
       7: { name: "E7 : Le mime" }, 8: { name: "E8 : La grille fantôme" },
       9: { name: "E9 : Le coffre à indices" }, 10: { name: "E10 : Mots interdits" }
     };
-    const ROUNDS = [[[10, ["Frite", "Cheap"], "Salon"], [8, ["Blatz", "Valentina"], "Canapé"], [2, ["Man", "Lejlo"], "Salle de bain"], [5, ["Keno", "Kasskass"], "Balcon"], [6, ["Apopolopopo"], "Zone MJ"]], [[10, ["Blatz", "Apo"], "Canapé"], [8, ["Man", "Cheap"], "Salle de bain"], [4, ["Keno", "Valentina"], "Balcon"], [1, ["Kasskass", "Lejlo"], "Chambre"], [6, ["Frite"], "Zone MJ"]], [[7, ["Man", "Frite"], "Salle de bain"], [2, ["Keno", "Apopolopopo"], "Balcon"], [4, ["Kasskass", "Cheap"], "Chambre"], [10, ["Lejlo", "Valentina"], "Salon"], [6, ["Blatz"], "Zone MJ"]], [[7, ["Keno", "Blatz"], "Balcon"], [3, ["Kasskass", "Frite"], "Chambre"], [1, ["Lejlo", "Apopolopopo"], "Salon"], [5, ["Valentina", "Cheap"], "Canapé"], [6, ["Man"], "Zone MJ"]], [[10, ["Kasskass", "Man"], "Chambre"], [3, ["Lejlo", "Blatz"], "Salon"], [2, ["Valentina", "Frite"], "Canapé"], [1, ["Cheap", "Apopolopopo"], "Salle de bain"], [6, ["Keno"], "Zone MJ"]], [[8, ["Lejlo", "Keno"], "Salon"], [3, ["Valentina", "Man"], "Canapé"], [2, ["Cheap", "Blatz"], "Salle de bain"], [5, ["Apopolopopo", "Frite"], "Balcon"], [6, ["Kasskass"], "Zone MJ"]], [[7, ["Valentina", "Kasskass"], "Canapé"], [3, ["Cheap", "Keno"], "Salle de bain"], [4, ["Apopolopopo", "Man"], "Balcon"], [1, ["Frite", "Blatz"], "Chambre"], [6, ["Lejlo"], "Zone MJ"]], [[7, ["Cheap", "Lejlo"], "Salle de bain"], [8, ["Apopolopopo", "Kasskass"], "Balcon"], [10, ["Frite", "Keno"], "Chambre"], [5, ["Blatz", "Man"], "Salon"], [6, ["Valentina"], "Zone MJ"]], [[3, ["Apopolopopo", "Valentina"], "Balcon"], [4, ["Frite", "Lejlo"], "Chambre"], [2, ["Blatz", "Kasskass"], "Salon"], [1, ["Man", "Keno"], "Canapé"], [6, ["Cheap"], "Zone MJ"]]];
+    const ROUNDS = [[[10, ["Frite", "Cheap"], "Salon"], [8, ["Blatz", "Valentina"], "Canapé"], [2, ["Man", "Lejlo"], "Salle de bain"], [5, ["Keno", "Kasskass"], "Balcon"], [6, ["Apopolopopo"], "Zone MJ"]], [[10, ["Blatz", "Apopolopopo"], "Canapé"], [8, ["Man", "Cheap"], "Salle de bain"], [4, ["Keno", "Valentina"], "Balcon"], [1, ["Kasskass", "Lejlo"], "Chambre"], [6, ["Frite"], "Zone MJ"]], [[7, ["Man", "Frite"], "Salle de bain"], [2, ["Keno", "Apopolopopo"], "Balcon"], [4, ["Kasskass", "Cheap"], "Chambre"], [10, ["Lejlo", "Valentina"], "Salon"], [6, ["Blatz"], "Zone MJ"]], [[7, ["Keno", "Blatz"], "Balcon"], [3, ["Kasskass", "Frite"], "Chambre"], [1, ["Lejlo", "Apopolopopo"], "Salon"], [5, ["Valentina", "Cheap"], "Canapé"], [6, ["Man"], "Zone MJ"]], [[10, ["Kasskass", "Man"], "Chambre"], [3, ["Lejlo", "Blatz"], "Salon"], [2, ["Valentina", "Frite"], "Canapé"], [1, ["Cheap", "Apopolopopo"], "Salle de bain"], [6, ["Keno"], "Zone MJ"]], [[8, ["Lejlo", "Keno"], "Salon"], [3, ["Valentina", "Man"], "Canapé"], [2, ["Cheap", "Blatz"], "Salle de bain"], [5, ["Apopolopopo", "Frite"], "Balcon"], [6, ["Kasskass"], "Zone MJ"]], [[7, ["Valentina", "Kasskass"], "Canapé"], [3, ["Cheap", "Keno"], "Salle de bain"], [4, ["Apopolopopo", "Man"], "Balcon"], [1, ["Frite", "Blatz"], "Chambre"], [6, ["Lejlo"], "Zone MJ"]], [[7, ["Cheap", "Lejlo"], "Salle de bain"], [8, ["Apopolopopo", "Kasskass"], "Balcon"], [10, ["Frite", "Keno"], "Chambre"], [5, ["Blatz", "Man"], "Salon"], [6, ["Valentina"], "Zone MJ"]], [[3, ["Apopolopopo", "Valentina"], "Balcon"], [4, ["Frite", "Lejlo"], "Chambre"], [2, ["Blatz", "Kasskass"], "Salon"], [1, ["Man", "Keno"], "Canapé"], [6, ["Cheap"], "Zone MJ"]]];
     const SCHEDULES = {};
     ROUNDS.forEach((groups, r) => groups.forEach(([task, members, room]) => members.forEach(n => {
       (SCHEDULES[n] = SCHEDULES[n] || []).push({ tour: r + 1, task, members, room,
@@ -216,27 +216,20 @@
     const int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 
     function runes(seed) {
-      const r = rng(seed), sizes = [4, 3, 4, 3], all = [], code = [];
-      const add = g => !all.some(x => x.join() === g.join()) && all.push(g);
-      while (code.length < 4) {
-        const g = sizes.map(n => int(r, 0, n - 1));
-        if (!add(g)) continue;
-        code.push(g);
-        let ok = false;
-        while (!ok) { const t = [...g], k = int(r, 0, 3); t[k] = (t[k] + 1) % sizes[k]; ok = add(t); }
-      }
+      const r = rng(seed);
+      // 6 runes différentes : 4 à décoder et 2 leurres
+      const all = shuffle([...Array(16).keys()], r).slice(0, 6).map(k => [Math.floor(k / 4), k % 4]);
       const digits = shuffle([0,1,2,3,4,5,6,7,8,9], r);
       const legend = all.map((g, i) => [g, digits[i]]);
-      return { code, answer: code.map(g => legend.find(l => l[0] === g)[1]).join(""), legend: shuffle(legend, r) };
+      return { code: all.slice(0, 4), answer: digits.slice(0, 4).join(""), legend: shuffle(legend, r) };
     }
-    function runeSVG([t, m, b, d]) {
-      const path = "M20 8V52" + ["M20 8L8 18","M20 8L32 18","M10 8H30","M14 8Q20 20 26 8"][t] + ["M20 30H8","M20 30H32","M10 24L30 36"][m] + ["M20 52L8 42","M20 52L32 42","M11 52H29","M11 46Q20 58 29 46"][b];
-      const [x, y] = [[30,22],[10,40],[30,42]][d];
-      return `<svg viewBox="0 0 40 60" class="w-12 h-16" fill="none" stroke="#00f0ff" stroke-width="2.5"><path d="${path}"/><circle cx="${x}" cy="${y}" r="2.5" fill="#00f0ff"/></svg>`;
+    function runeSVG([t, b]) {
+      const path = "M20 8V52" + ["M20 8L8 20M20 8L32 20","M8 8H32","M11 8a9 9 0 0 0 18 0","M8 14L32 26"][t] + ["M20 52L8 40M20 52L32 40","M8 52H32","M11 52a9 9 0 0 1 18 0","M20 52H34V40"][b];
+      return `<svg viewBox="0 0 40 60" class="w-12 h-16" fill="none" stroke="#00f0ff" stroke-width="3"><path d="${path}"/></svg>`;
     }
     function calc(seed) {
       const r = rng(seed), [a,b,c,d,e,f,g,h] = [[23,58],[12,19],[21,49],[13,18],[3,7],[14,29],[11,23],[12,19]].map(x => int(r, ...x));
-      return { text: `[(${a} × ${b}) + (${c} × ${d})] × ${e} − (${f} × ${g}) + ${h}²`, answer: String((a*b + c*d) * e - f*g + h*h) };
+      return { text: `((${a} × ${b}) + (${c} × ${d})) × ${e} − (${f} × ${g}) + ${h}²`, answer: String((a*b + c*d) * e - f*g + h*h) };
     }
     // Labyrinthe 5x5 : une clé "a-b" = passage ouvert entre deux cases
     function maze(seed) {
@@ -287,10 +280,23 @@
       if (pattern(seed).join() === [...state.cells].sort((a, b) => a - b).join()) completeTask();
       else showToast("Motif incorrect.", "error");
     }
+    function paintMime(seed) {
+      const picks = mime(seed).picks;
+      document.querySelectorAll(".mime-btn").forEach(b => {
+        const k = picks.indexOf(b.dataset.word), on = k >= 0 && k < state.seq;
+        b.style.background = on ? "#00ff88" : "";
+        b.style.color = on ? "#020617" : "";
+        b.style.boxShadow = on ? "0 0 12px #00ff88" : "";
+        b.textContent = on ? `${k + 1}. ${b.dataset.word}` : b.dataset.word;
+      });
+    }
     function tapAction(word, seed) {
       const picks = mime(seed).picks;
-      if (word !== picks[state.seq]) { state.seq = 0; return showToast("Raté, reprends au 1er mime.", "error"); }
-      if (++state.seq === 3) return completeTask();
+      if (state.ended || picks.indexOf(word) >= 0 && picks.indexOf(word) < state.seq) return;
+      if (word !== picks[state.seq]) { state.seq = 0; paintMime(seed); return showToast("Raté, reprends au 1er mime.", "error"); }
+      ++state.seq;
+      paintMime(seed);
+      if (state.seq === 3) return completeTask();
       showToast(`Bien ! ${state.seq}/3`, "success");
     }
     const TABOO = [["PLAGE","sable, mer, vacances"],["VOLCAN","lave, montagne, feu"],["MARIAGE","bague, robe, église"],["FRIGO","froid, cuisine, manger"],["PIRATE","bateau, trésor, perroquet"],["NEIGE","blanc, hiver, ski"],["MINUIT","heure, nuit, douze"],["CHAMPAGNE","boire, bulles, bouteille"],["DENTISTE","dent, carie, bouche"],["BOUGIE","cire, flamme, anniversaire"],["AVION","voler, ciel, pilote"],["CHOCOLAT","cacao, sucre, noir"],["FANTOME","drap, peur, mort"],["GUITARE","corde, musique, jouer"],["PINGOUIN","froid, oiseau, banquise"],["SAPIN","arbre, vert, cadeaux"]];
@@ -325,7 +331,9 @@
       cells: [],
       seq: 0,
       deadline: 0,
-      activeTour: null
+      activeTour: null,
+      ended: "",
+      left: 0
     };
 
     let appView = "home"; // home | dashboard | task | bomb
@@ -362,7 +370,9 @@
           lockedTours: state.lockedTours,
           completedTours: state.completedTours,
           activeTour: state.activeTour,
-          deadline: state.deadline
+          deadline: state.deadline,
+          ended: state.ended,
+          left: state.left
         }));
       } catch (e) { console.warn(e); }
     }
@@ -426,6 +436,7 @@
     // 3. RENDU PRINCIPAL
     // =========================================================
     function render() {
+      saveBomb();
       const app = document.getElementById("app");
       const headerRight = document.getElementById("header-right");
       const footerStatus = document.getElementById("footer-status");
@@ -438,7 +449,7 @@
         `;
         footerStatus.textContent = "MODE SUPERVISION MJ";
       } else if (appView === "bomb") {
-        headerRight.innerHTML = `<button onclick="openMjPrompt()" class="px-2.5 py-1 rounded-lg bg-cyber-amber/15 border border-cyber-amber/50 text-cyber-amber text-[11px] font-bold">Panneau MJ</button>`;
+        headerRight.innerHTML = "";
         footerStatus.textContent = "TERMINAL BOMBE ACTIF";
       } else if (state.agent) {
         headerRight.innerHTML = `
@@ -542,7 +553,16 @@
       const completedCount = isPreview ? 9 : state.completedTours.length;
       const unlockedReward = isPreview || completedCount >= 7;
 
+      // Un tour apparaît quand le précédent a été joué (réussi ou raté)
+      const played = isPreview ? [] : [...state.lockedTours, ...state.completedTours];
+      const revealed = isPreview ? schedule.length : Math.max(0, ...played.map(i => i + 1)) + 1;
+
       const cards = schedule.map((item, idx) => {
+        if (idx >= revealed) return `
+          <div class="p-4 rounded-xl border border-dashed border-slate-800 bg-slate-950/40 flex flex-col items-center justify-center gap-1 min-h-[150px] text-slate-600">
+            <span class="font-display text-xs font-bold">TOUR ${item.tour}</span>
+            <span class="text-[11px] tracking-widest">DONNÉES CLASSIFIÉES</span>
+          </div>`;
         const meta = TASK_META[item.task];
         const isLocked = !isPreview && state.lockedTours.includes(idx);
         const isDone = !isPreview && state.completedTours.includes(idx);
@@ -625,11 +645,12 @@
 
     function unlockTourWithPin(e, idx) {
       e.preventDefault();
-      if (document.getElementById("unlock-pin").value.trim() !== MJ_PIN) {
+      if (document.getElementById("unlock-pin").value.trim().toUpperCase() !== MJ_PIN) {
         showToast("Code invalide.", "error");
         return;
       }
       state.lockedTours = state.lockedTours.filter(i => i !== idx);
+      if (SCHEDULES[state.agent][idx].task === 6) { try { localStorage.removeItem(mjKey()); } catch (e) {} }
       saveState();
       closeMjModal();
       showToast(`Tour ${idx + 1} déverrouillé.`, "success");
@@ -637,13 +658,16 @@
     }
 
     // =========================================================
-    // 6. ÉPREUVES EN MIROIR & TIMER 2:30
+    // 6. ÉPREUVES EN MIROIR & TIMER 3:00
     // =========================================================
-    const mjKey = () => "chronos_v7_mj_joue_" + state.agent;
+    const mjKey = () => "chronos_v9_mj_joue_" + state.agent;
     function openTask(idx) {
       if (!mjPreviewAgent && SCHEDULES[state.agent][idx].task === 6) {
         try {
-          if (localStorage.getItem(mjKey())) return showToast("Face-à-face déjà joué : une seule tentative.", "error");
+          if (localStorage.getItem(mjKey())) {
+            if (!state.lockedTours.includes(idx)) { state.lockedTours.push(idx); saveState(); render(); }
+            return showToast("Face-à-face déjà joué : une seule tentative.", "error");
+          }
           localStorage.setItem(mjKey(), "1");
         } catch (e) {}
       }
@@ -653,6 +677,7 @@
       state.cells = [];
       state.seq = 0;
       state.activeTour = idx;
+      state.ended = "";
       saveState();
       resetMissionTimer();
       appView = "task";
@@ -672,33 +697,39 @@
       render();
     }
 
-    function completeTask() {
-      state.activeTour = null;
-      saveState();
-      stopMissionTimer();
-      if (!mjPreviewAgent) {
-        if (!state.completedTours.includes(currentTourIndex)) state.completedTours.push(currentTourIndex);
-        if (!state.lockedTours.includes(currentTourIndex)) state.lockedTours.push(currentTourIndex);
-        saveState();
-      }
+    function completeTask(force) {
+      if (state.ended && !force) return;
+      finishTask("win");
       showToast("Épreuve VALIDÉE !", "success");
-      appView = "dashboard";
+    }
+    function finishTask(result) {
+      stopMissionTimer();
+      state.ended = result;
+      state.left = missionSeconds;
+      if (!mjPreviewAgent) {
+        if (result === "win" && !state.completedTours.includes(currentTourIndex)) state.completedTours.push(currentTourIndex);
+        if (!state.lockedTours.includes(currentTourIndex)) state.lockedTours.push(currentTourIndex);
+      }
+      saveState();
       render();
+      renderMissionTimerUI();
     }
 
     function resetMissionTimer() { stopMissionTimer(); missionSeconds = MISSION_DURATION; }
     function stopMissionTimer() { clearInterval(missionInterval); missionInterval = null; }
     function startMissionTimer(resume) {
       stopMissionTimer();
+      if (resume && state.ended) { missionSeconds = state.left; return renderMissionTimerUI(); }
       if (!resume || !state.deadline) { state.deadline = Date.now() + MISSION_DURATION * 1000; saveState(); }
       const end = state.deadline;
       const tick = () => {
         missionSeconds = Math.max(0, Math.ceil((end - Date.now()) / 1000));
         renderMissionTimerUI();
-        if (!missionSeconds) { leaveTask(true); showToast("Temps écoulé : épreuve verrouillée.", "error"); }
+        if (!missionSeconds) { finishTask("time"); showToast("Temps écoulé !", "error"); }
       };
       missionInterval = setInterval(tick, 500);
       tick();
+      if (state.ended) stopMissionTimer();
     }
 
     function renderMissionTimerUI() {
@@ -714,7 +745,7 @@
       const modal = document.getElementById("mj-modal");
       document.getElementById("mj-modal-content").innerHTML = `
         <form onsubmit="restartMissionTimerWithPin(event)" class="space-y-3 text-center">
-          <p class="text-xs text-slate-300">Code MJ pour remettre le timer à 2:30.</p>
+          <p class="text-xs text-slate-300">Code MJ pour remettre le timer à 3:00.</p>
           <input id="restart-pin" type="password" maxlength="4" class="w-40 p-2.5 rounded-xl bg-slate-950 border border-cyber-amber/50 text-center font-bold text-cyber-amber tracking-widest outline-none" />
           <div><button type="submit" class="px-5 py-2 rounded-xl bg-cyber-amber text-slate-950 font-bold text-xs">RÉINITIALISER</button></div>
         </form>
@@ -724,7 +755,7 @@
 
     function restartMissionTimerWithPin(e) {
       e.preventDefault();
-      if (document.getElementById("restart-pin").value.trim() !== MJ_PIN) { showToast("Code invalide.", "error"); return; }
+      if (document.getElementById("restart-pin").value.trim().toUpperCase() !== MJ_PIN) { showToast("Code invalide.", "error"); return; }
       closeMjModal();
       startMissionTimer();
     }
@@ -746,7 +777,7 @@
       if (item.task === 1) {
         const own = runes(mine);
         bodyHtml = card(`Tes runes : décris-les à ${next}, qui a leurs chiffres`, `<div class="flex justify-center gap-4">${own.code.map(runeSVG).join("")}</div>`)
-          + card(`Table pour les runes de ${prev} (attention aux jumelles)`, `<div class="grid grid-cols-4 gap-2">${runes(theirs).legend.map(([g, d]) => `<div class="flex flex-col items-center bg-slate-900 rounded">${runeSVG(g)}<b class="text-white text-lg">${d}</b></div>`).join("")}</div>`)
+          + card(`Table pour les runes de ${prev} `, `<div class="grid grid-cols-3 gap-2">${runes(theirs).legend.map(([g, d]) => `<div class="flex flex-col items-center bg-slate-900 rounded">${runeSVG(g)}<b class="text-white text-lg">${d}</b></div>`).join("")}</div>`)
           + form(own.answer, "Ton code à 4 chiffres");
       } else if (item.task === 2) {
         bodyHtml = card(`Dicte ce calcul à ${prev}`, `<div class="text-white font-bold text-lg">${calc(theirs).text}</div>`)
@@ -757,7 +788,7 @@
           + card(`Ton pion : ${next} voit tes murs`, `<div id="maze" class="grid grid-cols-5 gap-1 max-w-[240px] mx-auto mb-3">${mazeGrid()}</div><div class="grid grid-cols-4 gap-2">${[["←",-1],["↑",-5],["↓",5],["→",1]].map(([a, d]) => `<button type="button" onclick="move(${d}, ${mine})" class="${btn}">${a}</button>`).join("")}</div>`);
       } else if (item.task === 4) {
         const word = wordOf(tour, name);
-        bodyHtml = card(`Ton signal : répète-le à ${next} (« ti » court, « ta » long)`, `<div class="flex justify-center gap-2"><button type="button" onclick="playMorse('${word}', 0.8)" class="px-4 ${btn}">▶ Écouter</button><button type="button" onclick="playMorse('${word}', 0.45)" class="px-4 ${btn}">🐢 Lent</button></div>`)
+        bodyHtml = card(`Ton signal : répète-le à ${next} (« ti » court, « ta » long)`, `<div class="flex justify-center gap-2"><button type="button" onclick="playMorse('${word}', 0.8)" class="morse-btn px-4 ${btn}">▶ Écouter</button><button type="button" onclick="playMorse('${word}', 0.45)" class="morse-btn px-4 ${btn}">🐢 Lent</button></div>`)
           + card(`Table de décodage pour ${prev}`, `<div class="grid grid-cols-4 gap-1 text-xs">${Object.entries(MORSE_DICT).filter(([l]) => !word.includes(l)).map(([l, c]) => `<div class="bg-slate-900 rounded p-1"><b class="text-white">${l}</b> <span class="text-cyber-cyan">${c}</span></div>`).join("")}</div>`)
           + form(word, "Ton mot de 4 lettres");
       } else if (item.task === 5) {
@@ -766,7 +797,7 @@
           + card(`Tes fils : ${next} a ton manuel`, w.list.map((c, k) => `<button type="button" id="wire-${k+1}" onclick="cutWire(${k+1}, ${w.correct})" class="w-full h-10 mb-2 rounded-lg text-white text-xs font-bold" style="background:${COLORS[c]}">FIL ${k+1} : ${c}</button>`).join(""));
       } else if (item.task === 7) {
         bodyHtml = card(`Mime ces 3 actions à ${prev}, dans l'ordre, sans un son`, `<b class="text-white">${mime(theirs).picks.join(" → ")}</b>`)
-          + card(`Touche les 3 actions que mime ${next}, dans l'ordre`, `<div class="grid grid-cols-3 gap-1 text-xs">${mime(mine).grid.map(w => `<button type="button" onclick="tapAction('${w}', ${mine})" class="${btn}">${w}</button>`).join("")}</div>`);
+          + card(`Touche les 3 actions que mime ${next}, dans l'ordre`, `<div class="grid grid-cols-3 gap-1 text-xs">${mime(mine).grid.map(w => `<button type="button" data-word="${w}" onclick="tapAction('${w}', ${mine})" class="mime-btn ${btn}">${w}</button>`).join("")}</div>`);
       } else if (item.task === 8) {
         bodyHtml = card(`Motif de ${prev} : décris-le sans montrer`, gridHTML(pattern(theirs)))
           + card(`Ta grille : reproduis le motif que décrit ${next}`, gridHTML(state.cells, true) + `<button type="button" onclick="checkGrid(${mine})" class="mt-3 px-6 ${btn}">Valider</button>`);
@@ -798,9 +829,11 @@
             </div>
             <button onclick="leaveTask(true)" class="px-3 py-1.5 rounded-lg bg-cyber-red/15 border border-cyber-red/50 text-cyber-red text-[11px] font-bold">Quitter</button>
           </div>
+          ${state.ended ? `<div class="p-4 mb-3 rounded-xl border-2 text-center ${state.ended === "win" ? "border-cyber-green" : "border-cyber-red"}"><p class="font-bold text-white mb-1">${state.ended === "win" ? "✅ Épreuve validée !" : "⏱️ Temps écoulé"}</p><p class="text-xs text-slate-300 mb-3">${item.members.length > 1 ? "Reste ici tant que ton binôme n'a pas fini : il a peut-être encore besoin de toi." : "Tu peux quitter."}</p><button type="button" onclick="leaveTask(true)" class="w-full py-3 rounded-xl bg-cyber-green text-slate-950 font-bold">Quitter</button></div>` : ""}
           ${bodyHtml}
         </div>
       `;
+      if (item.task === 7) paintMime(mine);
     }
 
     function checkTextAnswer(e, expected) {
@@ -825,7 +858,10 @@
       if (scr) scr.textContent = state.calcDisplay;
     }
 
+    let morseBusy = false;
+    const setMorseButtons = off => document.querySelectorAll(".morse-btn").forEach(b => { b.disabled = off; b.style.opacity = off ? 0.4 : 1; });
     function playMorse(word, speed = 1) {
+      if (morseBusy) return;
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         const ctx = new AudioCtx();
@@ -851,6 +887,9 @@
           }
           t += dot * 3;
         }
+        morseBusy = true;
+        setMorseButtons(true);
+        setTimeout(() => { morseBusy = false; setMorseButtons(false); ctx.close(); }, (t - ctx.currentTime) * 1000);
         showToast("Signal Morse en cours...", "info");
       } catch { showToast("Audio bloqué.", "error"); }
     }
@@ -865,6 +904,38 @@
     // =========================================================
     // 7. TERMINAL BOMBE (TABLETTE)
     // =========================================================
+    // Sauvegarde de la bombe (séparée de la session : une déconnexion ne l'efface pas)
+    const BOMB_KEY = "chronos0_2027_bomb_v1";
+    let bombEnd = 0;
+    function saveBomb() {
+      try { localStorage.setItem(BOMB_KEY, JSON.stringify({ open: appView === "bomb", running: bombRunning, end: bombEnd, seconds: bombSeconds, attempts: bombAttempts, status: bombStatus })); } catch (e) {}
+    }
+    function loadBomb() {
+      try {
+        const b = JSON.parse(localStorage.getItem(BOMB_KEY));
+        if (!b) return;
+        bombSeconds = b.seconds; bombAttempts = b.attempts; bombStatus = b.status; bombEnd = b.end;
+        if (b.open) appView = "bomb";
+        if (b.running) {
+          bombSeconds = Math.max(0, Math.ceil((bombEnd - Date.now()) / 1000));
+          if (bombSeconds) runBomb();
+          else bombStatus = "lose";
+        }
+      } catch (e) {}
+    }
+    function runBomb() {
+      bombRunning = true;
+      clearInterval(bombInterval);
+      bombInterval = setInterval(() => {
+        bombSeconds = Math.max(0, Math.ceil((bombEnd - Date.now()) / 1000));
+        if (!bombSeconds) { clearInterval(bombInterval); bombRunning = false; bombStatus = "lose"; render(); return; }
+        const el = document.getElementById("bomb-timer");
+        if (el) el.textContent = formatTime(bombSeconds);
+        saveBomb();
+      }, 500);
+    }
+    function exitBombMode() { stopFireworks(); appView = state.agent ? "dashboard" : "home"; closeMjModal(); render(); }
+
     function openBombMode() { stopFireworks(); appView = "bomb"; render(); }
 
     function renderBomb(container) {
@@ -900,15 +971,8 @@
 
     function toggleBombTimer() {
       if (bombRunning) { clearInterval(bombInterval); bombInterval = null; bombRunning = false; }
-      else {
-        bombRunning = true;
-        bombInterval = setInterval(() => {
-          bombSeconds--;
-          if (bombSeconds <= 0) { bombSeconds = 0; clearInterval(bombInterval); bombRunning = false; bombStatus = "lose"; render(); return; }
-          const el = document.getElementById("bomb-timer");
-          if (el) el.textContent = formatTime(bombSeconds);
-        }, 1000);
-      }
+      else { bombEnd = Date.now() + bombSeconds * 1000; runBomb(); }
+      saveBomb();
       const btn = document.getElementById("bomb-start-btn");
       if (btn) btn.textContent = bombRunning ? "Pause" : "Start";
     }
@@ -948,7 +1012,7 @@
 
     function unlockMj(e) {
       e.preventDefault();
-      if (document.getElementById("mj-pin").value.trim() !== MJ_PIN) {
+      if (document.getElementById("mj-pin").value.trim().toUpperCase() !== MJ_PIN) {
         showToast("Accès refusé.", "error");
         return;
       }
@@ -969,7 +1033,7 @@
       `).join("");
 
       const answers = ROUNDS.map((g, r) => `<details class="border border-slate-800 rounded-lg p-2"><summary class="font-bold text-white">Solutions tour ${r + 1}</summary>${g.map(([t, m]) => `<p class="mt-2 text-cyber-amber">${TASK_META[t].name}</p>${m.map(n => `<p class="text-slate-300 break-words">${n} : <b class="text-cyber-green">${solution(t, r + 1, n)}</b></p>`).join("")}`).join("")}</details>`).join("");
-      const force = appView === "task" && !mjPreviewAgent ? `<button onclick="closeMjModal(); completeTask();" class="w-full py-3 rounded-xl bg-cyber-green text-slate-950 font-bold">Bug : valider l'épreuve en cours</button>` : "";
+      const force = appView === "task" && !mjPreviewAgent ? `<button onclick="closeMjModal(); completeTask(true);" class="w-full py-3 rounded-xl bg-cyber-green text-slate-950 font-bold">Bug : valider l'épreuve en cours</button>` : "";
 
       const label = (t, room) => `${TASK_META[t].name} (${room})`;
       const routes = Object.keys(AGENTS).map(n => `<details class="border border-slate-800 rounded-lg p-2"><summary class="font-bold text-white">${n}</summary>${SCHEDULES[n].map(x => `<p class="mt-1 text-slate-300">T${x.tour} · ${label(x.task, x.room)} avec <b class="text-cyber-cyan">${x.partner}</b></p>`).join("")}</details>`).join("");
@@ -979,7 +1043,8 @@
         <div class="space-y-4 text-xs">
           ${force}
           <div class="space-y-1"><div class="font-bold text-cyber-green">Solutions de secours</div>${answers}</div>
-          <div class="grid grid-cols-2 gap-2"><button onclick="toggleBombTimer(); closeMjModal();" class="py-3 rounded-xl border border-cyber-red text-cyber-red font-bold">Bombe : pause / reprise</button><button onclick="resetBomb(); closeMjModal();" class="py-3 rounded-xl border border-slate-600 text-slate-200 font-bold">Bombe : reset 30:00</button></div>
+          <div class="grid grid-cols-2 gap-2"><button onclick="toggleBombTimer(); closeMjModal();" class="py-3 rounded-xl border border-cyber-red text-cyber-red font-bold">Bombe : pause / reprise</button><button onclick="resetBomb(); closeMjModal();" class="py-3 rounded-xl border border-slate-600 text-slate-200 font-bold">Bombe : reset 35:00</button></div>
+          ${appView === "bomb" ? `<button onclick="exitBombMode()" class="w-full py-3 rounded-xl border border-slate-600 text-slate-200 font-bold">Quitter le terminal bombe</button>` : ""}
           <button onclick="mjChrono(this)" class="w-full py-3 rounded-xl border border-cyber-amber text-cyber-amber font-bold">Chrono E6 : démarrer (cible 20,27 s)</button>
           <div class="space-y-1"><div class="font-bold text-cyber-amber">Trajet de chaque agent</div>${routes}</div>
           <div class="space-y-1"><div class="font-bold text-cyber-amber">Vue par tour</div>${rounds}</div>
@@ -1099,7 +1164,7 @@
       if (canvas) canvas.classList.add("hidden");
     }
 
-    window.addEventListener("DOMContentLoaded", () => { loadState(); render(); if (appView === "task") startMissionTimer(true); });
+    window.addEventListener("DOMContentLoaded", () => { loadState(); loadBomb(); render(); if (appView === "bomb" && bombStatus === "win") startFireworks(); if (appView === "task") startMissionTimer(true); });
   </script>
 </body>
 </html>
