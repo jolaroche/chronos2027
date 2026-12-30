@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CHRONOS-0 // Opération 2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Orbitron', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cyber: {
+              bg: '#06080f',
+              panel: '#0c111d',
+              border: '#1e293b',
+              cyan: '#00f0ff',
+              red: '#ff2a55',
+              amber: '#ffb000',
+              green: '#00ff88',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #06080f;
+      color: #e2e8f0;
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 100% 100%, rgba(255, 42, 85, 0.08) 0%, transparent 50%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    }
+    .neon-cyan { text-shadow: 0 0 10px rgba(0, 240, 255, 0.7), 0 0 24px rgba(0, 240, 255, 0.35); }
+    .neon-red { text-shadow: 0 0 10px rgba(255, 42, 85, 0.8), 0 0 28px rgba(255, 42, 85, 0.4); }
+    .neon-amber { text-shadow: 0 0 10px rgba(255, 176, 0, 0.7), 0 0 24px rgba(255, 176, 0, 0.35); }
+    .neon-green { text-shadow: 0 0 10px rgba(0, 255, 136, 0.7), 0 0 24px rgba(0, 255, 136, 0.35); }
+    .box-glow-cyan { box-shadow: 0 0 20px rgba(0, 240, 255, 0.15), inset 0 0 20px rgba(0, 240, 255, 0.04); }
+    .box-glow-red { box-shadow: 0 0 20px rgba(255, 42, 85, 0.2), inset 0 0 20px rgba(255, 42, 85, 0.05); }
+    .box-glow-amber { box-shadow: 0 0 20px rgba(255, 176, 0, 0.15), inset 0 0 20px rgba(255, 176, 0, 0.04); }
+    .scanline {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.28;
+    }
+    @keyframes glitch {
+      0% { transform: translate(0); }
+      20% { transform: translate(-3px, 2px); }
+      40% { transform: translate(-3px, -2px); }
+      60% { transform: translate(3px, 2px); }
+      80% { transform: translate(3px, -2px); }
+      100% { transform: translate(0); }
+    }
+    .animate-glitch { animation: glitch 0.28s infinite; }
+    .wire-cut {
+      opacity: 0.25;
+      transform: scaleY(0.65);
+      filter: grayscale(0.85);
+      pointer-events: none;
+    }
+
+    /* Styles spécifiques pour l'impression des Cartes Agents */
+    @media print {
+      body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+      header, footer, #app, #toast, #mj-btn, #fireworks-canvas, .scanline, .no-print { display: none !important; }
+      #print-cards-overlay {
+        position: static !important;
+        display: block !important;
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      .print-card {
+        border: 2px dashed #000 !important;
+        background: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="relative flex flex-col items-center justify-between p-3 sm:p-5">
+  <div class="scanline"></div>
+  <canvas id="fireworks-canvas" class="fixed inset-0 pointer-events-none z-50 hidden"></canvas>
+
+  <!-- NOTIFICATION TOAST -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[90] hidden max-w-[92vw] px-4 py-3 rounded-xl border font-bold text-sm text-center shadow-2xl transition-all duration-300"></div>
+
+  <!-- HEADER -->
+  <header class="w-full max-w-5xl flex items-center justify-between mb-4 z-10 border-b border-slate-800/80 pb-3">
+    <div class="flex items-center gap-2.5 cursor-pointer" onclick="handleBrandClick()">
+      <div class="w-9 h-9 rounded-lg border border-cyber-cyan/60 bg-cyber-cyan/10 flex items-center justify-center shadow-[0_0_12px_rgba(0,240,255,0.25)]">
+        <svg class="w-5 h-5 text-cyber-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 7v5l3 3"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="font-display font-bold text-sm sm:text-base tracking-widest text-white leading-none">CHRONOS<span class="text-cyber-red">-0</span></div>
+        <div class="text-[10px] text-cyber-cyan tracking-[0.2em] uppercase mt-0.5">Opération 2027</div>
+      </div>
+    </div>
+    <div id="header-right" class="flex items-center gap-2"></div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main id="app" class="w-full max-w-5xl flex-1 flex flex-col justify-center z-10"></main>
+
+  <!-- FOOTER -->
+  <footer class="w-full max-w-5xl text-center text-[11px] text-slate-600 mt-6 pt-2 border-t border-slate-900 z-10 flex items-center justify-between">
+    <span>UNITÉ HORLOGÈRE // 2026→2027</span>
+    <span id="footer-status" class="text-cyber-amber/70">CHIFFREMENT ACTIF</span>
+  </footer>
+
+  <!-- BOUTON MJ DISCRET (PAGE D'ACCUEIL & PARTOUT) -->
+  <button id="mj-btn" onclick="openMjPrompt()" class="fixed bottom-4 right-4 z-30 px-2.5 py-1 rounded-md bg-slate-950/70 border border-slate-800 text-slate-500 hover:text-cyber-amber hover:border-cyber-amber/50 text-[10px] font-bold tracking-widest transition">
+    MJ
+  </button>
+
+  <!-- MODAL MJ -->
+  <div id="mj-modal" class="fixed inset-0 z-[70] hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl max-h-[88vh] overflow-y-auto bg-cyber-panel border border-cyber-amber/60 rounded-2xl p-5 box-glow-amber">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <h2 class="font-display text-lg font-bold text-cyber-amber neon-amber">ACCÈS MJ</h2>
+        <button onclick="closeMjModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">FERMER</button>
+      </div>
+      <div id="mj-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- OVERLAY CARTES AGENTS À IMPRIMER -->
+  <div id="print-cards-overlay" class="fixed inset-0 z-[80] hidden bg-slate-950/95 overflow-y-auto p-4 sm:p-8">
+    <div class="max-w-4xl mx-auto">
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-800">
+        <div>
+          <h2 class="font-display text-xl font-bold text-white">CARTES AGENTS À IMPRIMER</h2>
+          <p class="text-xs text-slate-400">9 cartes individuelles prêtes à être découpées.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-cyber-cyan text-slate-950 font-display font-bold text-xs uppercase hover:bg-cyan-300">Imprimer</button>
+          <button onclick="closePrintCards()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-white font-bold text-xs uppercase hover:bg-slate-700">Fermer</button>
+        </div>
+      </div>
+      <div id="print-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. DONNÉES, AGENTS & CONFIGURATION GLOBALE
+    // =========================================================
+    const MJ_PIN = "2027year";
+    const FINAL_WORD = "SYNCHRONE";
+    const STORAGE_KEY = "chronos0_2027_state_v6";
+    const MISSION_DURATION = 150; // 2 min 30
+    const BOMB_DURATION = 1800; // 30 minutes en secondes
+
+    const AGENTS = {
+      Apo:       { pass: "A7X9", letter: "S", pos: 1 },
+      Frite:     { pass: "F4K2", letter: "Y", pos: 2 },
+      Blatz:     { pass: "B8M1", letter: "N", pos: 3 },
+      Manon:     { pass: "M3P6", letter: "C", pos: 4 },
+      Kenan:     { pass: "K9Q5", letter: "H", pos: 5 },
+      Kassandre: { pass: "K2R8", letter: "R", pos: 6 },
+      Lejla:     { pass: "L5T4", letter: "O", pos: 7 },
+      Valentine: { pass: "V6W3", letter: "N", pos: 8 },
+      Cheap:     { pass: "C1Z7", letter: "E", pos: 9 }
+    };
+
+    const TASK_META = {
+      1: { name: "E1 : Les runes", room: "Chambre" },
+      2: { name: "E2 : Calcul dicté", room: "Salon" },
+      3: { name: "E3 : Labyrinthe invisible", room: "Canapé" },
+      4: { name: "E4 : Morse", room: "Salle de bain" },
+      5: { name: "E5 : Fils à couper", room: "Balcon" },
+      6: { name: "E6 : L'horloge interne (MJ)", room: "Zone MJ" },
+      7: { name: "E7 : Le mime" }, 8: { name: "E8 : La grille fantôme" },
+      9: { name: "E9 : Le coffre à indices" }, 10: { name: "E10 : Mots interdits" }
+    };
+    const ROUNDS = [[[9, ["Frite", "Cheap"], "Salon"], [8, ["Blatz", "Valentine"], "Canapé"], [2, ["Manon", "Lejla"], "Salle de bain"], [5, ["Kenan", "Kassandre"], "Balcon"], [6, ["Apo"], "Zone MJ"]], [[10, ["Blatz", "Apo"], "Canapé"], [8, ["Manon", "Cheap"], "Salle de bain"], [4, ["Kenan", "Valentine"], "Balcon"], [1, ["Kassandre", "Lejla"], "Chambre"], [6, ["Frite"], "Zone MJ"]], [[7, ["Manon", "Frite"], "Salle de bain"], [2, ["Kenan", "Apo"], "Balcon"], [4, ["Kassandre", "Cheap"], "Chambre"], [10, ["Lejla", "Valentine"], "Salon"], [6, ["Blatz"], "Zone MJ"]], [[7, ["Kenan", "Blatz"], "Balcon"], [3, ["Kassandre", "Frite"], "Chambre"], [9, ["Lejla", "Apo"], "Salon"], [5, ["Valentine", "Cheap"], "Canapé"], [6, ["Manon"], "Zone MJ"]], [[10, ["Kassandre", "Manon"], "Chambre"], [3, ["Lejla", "Blatz"], "Salon"], [2, ["Valentine", "Frite"], "Canapé"], [1, ["Cheap", "Apo"], "Salle de bain"], [6, ["Kenan"], "Zone MJ"]], [[8, ["Lejla", "Kenan"], "Salon"], [9, ["Valentine", "Manon"], "Canapé"], [2, ["Cheap", "Blatz"], "Salle de bain"], [5, ["Apo", "Frite"], "Balcon"], [6, ["Kassandre"], "Zone MJ"]], [[7, ["Valentine", "Kassandre"], "Canapé"], [3, ["Cheap", "Kenan"], "Salle de bain"], [4, ["Apo", "Manon"], "Balcon"], [1, ["Frite", "Blatz"], "Chambre"], [6, ["Lejla"], "Zone MJ"]], [[7, ["Cheap", "Lejla"], "Salle de bain"], [8, ["Apo", "Kassandre"], "Balcon"], [10, ["Frite", "Kenan"], "Chambre"], [5, ["Blatz", "Manon"], "Salon"], [6, ["Valentine"], "Zone MJ"]], [[3, ["Apo", "Valentine"], "Balcon"], [4, ["Frite", "Lejla"], "Chambre"], [9, ["Blatz", "Kassandre"], "Salon"], [1, ["Manon", "Kenan"], "Canapé"], [6, ["Cheap"], "Zone MJ"]]];
+    const SCHEDULES = {};
+    ROUNDS.forEach((groups, r) => groups.forEach(([task, members, room]) => members.forEach(n => {
+      (SCHEDULES[n] = SCHEDULES[n] || []).push({ tour: r + 1, task, members, room,
+        partner: members.filter(x => x !== n).join(" + ") + (task === 6 ? "MJ" : "") });
+    })));
+
+    // Tirages identiques sur tous les téléphones (même graine = même énigme)
+    function rng(a) { return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    const seedOf = (tour, n) => tour * 100 + AGENTS[n].pos;
+    const shuffle = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
+
+    function runes(seed) {
+      const r = rng(seed), sizes = [4, 3, 4, 3], all = [], code = [];
+      const add = g => !all.some(x => x.join() === g.join()) && all.push(g);
+      while (code.length < 4) {
+        const g = sizes.map(n => int(r, 0, n - 1));
+        if (!add(g)) continue;
+        code.push(g);
+        let ok = false;
+        while (!ok) { const t = [...g], k = int(r, 0, 3); t[k] = (t[k] + 1) % sizes[k]; ok = add(t); }
+      }
+      const digits = shuffle([0,1,2,3,4,5,6,7,8,9], r);
+      const legend = all.map((g, i) => [g, digits[i]]);
+      return { code, answer: code.map(g => legend.find(l => l[0] === g)[1]).join(""), legend: shuffle(legend, r) };
+    }
+    function runeSVG([t, m, b, d]) {
+      const path = "M20 8V52" + ["M20 8L8 18","M20 8L32 18","M10 8H30","M14 8Q20 20 26 8"][t] + ["M20 30H8","M20 30H32","M10 24L30 36"][m] + ["M20 52L8 42","M20 52L32 42","M11 52H29","M11 46Q20 58 29 46"][b];
+      const [x, y] = [[30,22],[10,40],[30,42]][d];
+      return `<svg viewBox="0 0 40 60" class="w-12 h-16" fill="none" stroke="#00f0ff" stroke-width="2.5"><path d="${path}"/><circle cx="${x}" cy="${y}" r="2.5" fill="#00f0ff"/></svg>`;
+    }
+    function calc(seed) {
+      const r = rng(seed), [a,b,c,d,e,f,g,h] = [[23,58],[12,19],[21,49],[13,18],[3,7],[14,29],[11,23],[12,19]].map(x => int(r, ...x));
+      return { text: `[(${a} × ${b}) + (${c} × ${d})] × ${e} − (${f} × ${g}) + ${h}²`, answer: String((a*b + c*d) * e - f*g + h*h) };
+    }
+    // Labyrinthe 5x5 : une clé "a-b" = passage ouvert entre deux cases
+    function maze(seed) {
+      const r = rng(seed), open = new Set(), seen = new Set([0]), stack = [0];
+      while (stack.length) {
+        const c = stack[stack.length - 1];
+        const next = [c - 5, c + 5, c % 5 ? c - 1 : -1, c % 5 < 4 ? c + 1 : -1].filter(n => n >= 0 && n < 25 && !seen.has(n));
+        if (!next.length) { stack.pop(); continue; }
+        const n = next[int(r, 0, next.length - 1)];
+        open.add(Math.min(c, n) + "-" + Math.max(c, n)); seen.add(n); stack.push(n);
+      }
+      return open;
+    }
+    function mazeSVG(open) {
+      let d = "M0 0H200V200H0Z";
+      for (let c = 0; c < 25; c++) {
+        const x = c % 5 * 40, y = Math.floor(c / 5) * 40;
+        if (c % 5 < 4 && !open.has(c + "-" + (c + 1))) d += `M${x+40} ${y}v40`;
+        if (c < 20 && !open.has(c + "-" + (c + 5))) d += `M${x} ${y+40}h40`;
+      }
+      return `<svg viewBox="-3 -3 206 206" class="w-full max-w-[240px] mx-auto"><path d="${d}" fill="none" stroke="#ffb000" stroke-width="4"/><text x="8" y="26" fill="#fff" font-size="16">D</text><text x="175" y="188" fill="#00ff88" font-size="18">S</text></svg>`;
+    }
+    function mazeGrid() {
+      return Array.from({ length: 25 }, (_, c) => `<div class="aspect-square rounded bg-slate-900 flex items-center justify-center text-xl">${c === state.mazePos ? "🔵" : c === 24 ? "🏁" : ""}</div>`).join("");
+    }
+    function move(step, seed) {
+      const c = state.mazePos, n = c + step;
+      if (n < 0 || n > 24 || (Math.abs(step) === 1 && Math.floor(n / 5) !== Math.floor(c / 5))) return;
+      if (!maze(seed).has(Math.min(c, n) + "-" + Math.max(c, n))) { state.mazePos = 0; showToast("Mur ! Retour au départ.", "error"); }
+      else state.mazePos = n;
+      if (state.mazePos === 24) return completeTask();
+      document.getElementById("maze").innerHTML = mazeGrid();
+    }
+    const WORDS = ["TIME","LOUP","JADE","NOIX","FEUX","ZERO","CODE","PILE","VASE","MINE"];
+    const wordOf = (tour, n) => WORDS[(tour * 3 + AGENTS[n].pos) % WORDS.length];
+
+    const ACTIONS = ["Pingouin","Dentiste","Surf","Vampire","Jongleur","Robot","Pêche","Yoga","Boxe","Violon","Kangourou","Selfie","Plongée","Cow-boy","Zombie","Repassage"];
+    function mime(seed) { const r = rng(seed), grid = shuffle([...ACTIONS], r).slice(0, 12); return { grid, picks: shuffle([...grid], r).slice(0, 3) }; }
+    function pattern(seed) { return shuffle([...Array(16).keys()], rng(seed)).slice(0, 6).sort((a, b) => a - b); }
+    const gridHTML = (on, click) => `<div class="grid grid-cols-4 gap-1 max-w-[200px] mx-auto">${Array.from({ length: 16 }, (_, k) => `<button type="button" ${click ? `onclick="tapCell(${k}, this)"` : "disabled"} class="aspect-square rounded border border-slate-600" style="background:${on.includes(k) ? "#00f0ff" : "#0f172a"}"></button>`).join("")}</div>`;
+    function tapCell(k, el) {
+      state.cells = state.cells.includes(k) ? state.cells.filter(x => x !== k) : [...state.cells, k];
+      el.style.background = state.cells.includes(k) ? "#00f0ff" : "#0f172a";
+    }
+    function checkGrid(seed) {
+      if (pattern(seed).join() === [...state.cells].sort((a, b) => a - b).join()) completeTask();
+      else showToast("Motif incorrect.", "error");
+    }
+    function tapAction(word, seed) {
+      const picks = mime(seed).picks;
+      if (word !== picks[state.seq]) { state.seq = 0; return showToast("Raté, reprends au 1er mime.", "error"); }
+      if (++state.seq === 3) return completeTask();
+      showToast(`Bien ! ${state.seq}/3`, "success");
+    }
+    function vault(seed) {
+      const r = rng(seed), [a, b, c, d] = [0,0,0,0].map(() => int(r, 0, 9));
+      return { code: `${a}${b}${c}${d}`, sums: [`1er + 2e = ${a+b}`, `3e + 4e = ${c+d}`], diffs: [`1er − 2e = ${a-b}`, `3e − 4e = ${c-d}`] };
+    }
+    const TABOO = [["PLAGE","sable, mer, vacances"],["VOLCAN","lave, montagne, feu"],["MARIAGE","bague, robe, église"],["FRIGO","froid, cuisine, manger"],["PIRATE","bateau, trésor, perroquet"],["NEIGE","blanc, hiver, ski"],["MINUIT","heure, nuit, douze"],["CHAMPAGNE","boire, bulles, bouteille"],["DENTISTE","dent, carie, bouche"]];
+    const COLORS = { ROUGE: "#ef4444", BLEU: "#3b82f6", VERT: "#22c55e", JAUNE: "#ca8a04", NOIR: "#1e293b", BLANC: "#94a3b8" };
+    const nb = (w, c) => w.filter(x => x === c).length;
+    const BOOKS = [
+      [["Aucun fil ROUGE : coupez le 2e.", w => !nb(w,"ROUGE") && 1], ["Dernier fil BLANC ou NOIR : coupez le 4e.", w => ["BLANC","NOIR"].includes(w[4]) && 3], ["Au moins deux BLEUS : coupez le dernier bleu.", w => nb(w,"BLEU") > 1 && w.lastIndexOf("BLEU")], ["Sinon : coupez le 1er.", () => 0]],
+      [["Exactement un JAUNE : coupez le fil juste après (ou le 1er s'il est dernier).", w => nb(w,"JAUNE") === 1 && (w.indexOf("JAUNE") + 1) % 5], ["Aucun VERT : coupez le dernier.", w => !nb(w,"VERT") && 4], ["Deux fils voisins de même couleur : coupez le premier des deux.", w => { const i = w.findIndex((c, k) => c === w[k+1]); return i >= 0 && i; }], ["Sinon : coupez le 3e.", () => 2]],
+      [["Plus de ROUGES que de BLEUS : coupez le 1er rouge.", w => nb(w,"ROUGE") > nb(w,"BLEU") && w.indexOf("ROUGE")], ["Premier fil VERT ou BLANC : coupez le 5e.", w => ["VERT","BLANC"].includes(w[0]) && 4], ["Un NOIR présent : coupez le fil juste avant (ou le dernier s'il est premier).", w => nb(w,"NOIR") > 0 && (w.indexOf("NOIR") + 4) % 5], ["Sinon : coupez le 2e.", () => 1]]
+    ];
+    const bookOf = (tour, n) => BOOKS[(tour + AGENTS[n].pos) % 3];
+    function wires(tour, n) {
+      const r = rng(seedOf(tour, n)), list = Array.from({ length: 5 }, () => Object.keys(COLORS)[int(r, 0, 5)]);
+      for (const [, rule] of bookOf(tour, n)) { const i = rule(list); if (i !== false) return { list, correct: i + 1 }; }
+    }
+    const MORSE_DICT = {
+      A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....",
+      I: "..", J: ".---", K: "-.-", L: ".-..", M: "--", N: "-.", O: "---", P: ".--.",
+      Q: "--.-", R: ".-.", S: "...", T: "-", U: "..-", V: "...-", W: ".--", X: "-..-",
+      Y: "-.--", Z: "--.."
+    };
+
+    // =========================================================
+    // 2. ÉTAT & SAUVEGARDE LOCALE (localStorage)
+    // =========================================================
+    let state = {
+      agent: null,
+      lockedTours: [],
+      completedTours: [],
+      calcDisplay: "0",
+      mazePos: 0,
+      cells: [],
+      seq: 0,
+      deadline: 0,
+      activeTour: null
+    };
+
+    let appView = "home"; // home | dashboard | task | bomb
+    let currentTourIndex = 0;
+    let mjPreviewAgent = null;
+
+    let missionSeconds = MISSION_DURATION;
+    let missionInterval = null;
+    let missionRunning = false;
+
+    let bombSeconds = BOMB_DURATION;
+    let bombInterval = null;
+    let bombRunning = false;
+    let bombAttempts = 2;
+    let bombStatus = "active";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+          if (state.agent && AGENTS[state.agent]) appView = "dashboard";
+          if (state.agent && state.activeTour !== null) { currentTourIndex = state.activeTour; appView = "task"; }
+        }
+      } catch (e) { console.warn(e); }
+    }
+
+    function saveState() {
+      if (mjPreviewAgent) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          agent: state.agent,
+          lockedTours: state.lockedTours,
+          completedTours: state.completedTours,
+          activeTour: state.activeTour,
+          deadline: state.deadline
+        }));
+      } catch (e) { console.warn(e); }
+    }
+
+    function getActiveAgentName() { return mjPreviewAgent || state.agent; }
+
+    function showToast(msg, type = "info") {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = "fixed top-4 left-1/2 -translate-x-1/2 z-[90] max-w-[92vw] px-4 py-3 rounded-xl border font-bold text-sm text-center shadow-2xl";
+      if (type === "error") t.classList.add("bg-red-950/95", "border-cyber-red", "text-cyber-red");
+      else if (type === "success") t.classList.add("bg-emerald-950/95", "border-cyber-green", "text-cyber-green");
+      else t.classList.add("bg-slate-900/95", "border-cyber-cyan", "text-cyber-cyan");
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3200);
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, "0");
+      const s = (sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function handleBrandClick() {
+      if (appView === "task") leaveTask(true);
+      else if (mjPreviewAgent) exitMjPreview();
+      else if (state.agent && appView !== "bomb") { appView = "dashboard"; render(); }
+    }
+
+    // Schéma d'horloge SVG minimaliste (12 graduations, aiguille rouge vers pos 1..9)
+    function renderClockSVG(pos) {
+      const angle = (pos % 12) * 30; // 30° par heure
+      const rad = (angle - 90) * Math.PI / 180;
+      const hx = 60 + 36 * Math.cos(rad);
+      const hy = 60 + 36 * Math.sin(rad);
+
+      let ticks = "";
+      for (let i = 0; i < 12; i++) {
+        const a = (i * 30 - 90) * Math.PI / 180;
+        const r1 = i % 3 === 0 ? 44 : 47;
+        const r2 = 52;
+        const x1 = 60 + r1 * Math.cos(a);
+        const y1 = 60 + r1 * Math.sin(a);
+        const x2 = 60 + r2 * Math.cos(a);
+        const y2 = 60 + r2 * Math.sin(a);
+        ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${i === pos ? '#ff2a55' : '#475569'}" stroke-width="${i % 3 === 0 ? 2.5 : 1.5}" stroke-linecap="round"/>`;
+      }
+
+      return `
+        <svg viewBox="0 0 120 120" class="w-32 h-32 mx-auto">
+          <circle cx="60" cy="60" r="54" fill="#06080f" stroke="#00f0ff" stroke-width="2" />
+          ${ticks}
+          <line x1="60" y1="60" x2="${hx}" y2="${hy}" stroke="#ff2a55" stroke-width="3.5" stroke-linecap="round" />
+          <circle cx="60" cy="60" r="4" fill="#ff2a55" />
+        </svg>
+      `;
+    }
+
+    // =========================================================
+    // 3. RENDU PRINCIPAL
+    // =========================================================
+    function render() {
+      const app = document.getElementById("app");
+      const headerRight = document.getElementById("header-right");
+      const footerStatus = document.getElementById("footer-status");
+
+      headerRight.innerHTML = "";
+      if (mjPreviewAgent) {
+        headerRight.innerHTML = `
+          <span class="px-2.5 py-1 rounded-lg bg-cyber-amber/20 border border-cyber-amber text-cyber-amber text-[11px] font-bold">PREVIEW: ${mjPreviewAgent}</span>
+          <button onclick="exitMjPreview()" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-white text-[11px] font-bold">Quitter</button>
+        `;
+        footerStatus.textContent = "MODE SUPERVISION MJ";
+      } else if (appView === "bomb") {
+        headerRight.innerHTML = `<button onclick="openMjPrompt()" class="px-2.5 py-1 rounded-lg bg-cyber-amber/15 border border-cyber-amber/50 text-cyber-amber text-[11px] font-bold">Panneau MJ</button>`;
+        footerStatus.textContent = "TERMINAL BOMBE ACTIF";
+      } else if (state.agent) {
+        headerRight.innerHTML = `
+          <span class="px-2.5 py-1 rounded-lg bg-cyber-cyan/10 border border-cyber-cyan/40 text-cyber-cyan text-[11px] font-bold">${state.agent}</span>
+          <button onclick="logoutAgent()" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-[11px] hover:border-cyber-red hover:text-cyber-red">Déco</button>
+        `;
+        footerStatus.textContent = "SAUVEGARDE LOCALE ACTIVE";
+      } else {
+        footerStatus.textContent = "CHIFFREMENT ACTIF";
+      }
+
+      if (appView === "home") renderHome(app);
+      else if (appView === "dashboard") renderDashboard(app);
+      else if (appView === "task") renderTask(app);
+      else if (appView === "bomb") renderBomb(app);
+    }
+
+    // =========================================================
+    // 4. ACCUEIL & CONNEXION AGENT
+    // =========================================================
+    function renderHome(container) {
+      container.innerHTML = `
+        <div class="w-full max-w-md mx-auto bg-cyber-panel/95 border border-slate-800 rounded-2xl p-6 sm:p-8 box-glow-cyan">
+          <div class="text-center mb-6">
+            <div class="inline-block px-3 py-1 rounded-full bg-cyber-red/15 border border-cyber-red/40 text-cyber-red text-[11px] font-bold tracking-widest uppercase mb-3">
+              CHRONOS-0 // ALERTE 2027
+            </div>
+            <h1 class="font-display text-2xl sm:text-3xl font-black text-white neon-cyan tracking-wider">CONNEXION AGENT</h1>
+            <p class="text-xs text-slate-400 mt-2">Entre ton nom d'agent et ton code d'accès personnel.</p>
+          </div>
+          <form onsubmit="loginAgent(event)" class="space-y-4">
+            <div>
+              <label class="block text-[11px] text-cyber-cyan uppercase tracking-wider mb-1.5 font-bold">Nom d'agent</label>
+              <input id="login-name" type="text" autocomplete="off" placeholder="Nom d'agent" required
+                class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyber-cyan text-white outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-cyber-cyan uppercase tracking-wider mb-1.5 font-bold">Mot de passe</label>
+              <input id="login-pass" type="text" maxlength="6" autocomplete="off" placeholder="••••" required
+                class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyber-cyan text-cyber-cyan font-bold tracking-[0.25em] uppercase outline-none text-sm" />
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-cyber-cyan text-slate-950 font-display font-bold tracking-widest uppercase hover:bg-cyan-300 transition shadow-[0_0_20px_rgba(0,240,255,0.3)]">
+              Entrer en mission
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function loginAgent(e) {
+      e.preventDefault();
+      const rawName = document.getElementById("login-name").value.trim().toLowerCase();
+      const rawPass = document.getElementById("login-pass").value.trim().toUpperCase();
+      const matchedName = Object.keys(AGENTS).find(k => k.toLowerCase() === rawName);
+      if (!matchedName || AGENTS[matchedName].pass !== rawPass) {
+        showToast("Identifiants invalides.", "error");
+        return;
+      }
+      if (state.agent !== matchedName) {
+        state.agent = matchedName;
+        state.lockedTours = [];
+        state.completedTours = [];
+      }
+      saveState();
+      appView = "dashboard";
+      showToast(`Agent ${matchedName} connecté.`, "success");
+      render();
+    }
+
+    function logoutAgent() {
+      const box = document.createElement("div");
+      box.className = "fixed inset-0 z-[85] bg-black/85 flex items-center justify-center p-4";
+      box.innerHTML = `<div class="max-w-xs bg-cyber-panel border border-cyber-red rounded-2xl p-5 text-center"><p class="text-white font-bold mb-1">Es-tu sûr ?</p><p class="text-xs text-slate-400 mb-4">Ta progression sera effacée.</p><button class="px-4 py-2 mr-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Annuler</button><button class="px-4 py-2 rounded-xl bg-cyber-red text-white text-xs font-bold">Me déconnecter</button></div>`;
+      const [no, yes] = box.querySelectorAll("button");
+      no.onclick = () => box.remove();
+      yes.onclick = () => { box.remove(); doLogout(); };
+      document.body.appendChild(box);
+    }
+    function doLogout() {
+      state.agent = null;
+      mjPreviewAgent = null;
+      appView = "home";
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      render();
+    }
+
+    function exitMjPreview() {
+      mjPreviewAgent = null;
+      appView = state.agent ? "dashboard" : "home";
+      render();
+    }
+
+    // =========================================================
+    // 5. FEUILLE DE ROUTE AGENT (TOLÉRANCE 5/6)
+    // =========================================================
+    function renderDashboard(container) {
+      const name = getActiveAgentName();
+      const info = AGENTS[name];
+      const schedule = SCHEDULES[name] || [];
+      const isPreview = Boolean(mjPreviewAgent);
+      const completedCount = isPreview ? 9 : state.completedTours.length;
+      const unlockedReward = isPreview || completedCount >= 7;
+
+      const cards = schedule.map((item, idx) => {
+        const meta = TASK_META[item.task];
+        const isLocked = !isPreview && state.lockedTours.includes(idx);
+        const isDone = !isPreview && state.completedTours.includes(idx);
+
+        let badge = `<span class="px-2 py-0.5 rounded bg-cyber-cyan/15 text-cyber-cyan text-[10px] font-bold">DISPO</span>`;
+        if (isDone) badge = `<span class="px-2 py-0.5 rounded bg-cyber-green/15 text-cyber-green text-[10px] font-bold">VALIDÉE</span>`;
+        else if (isLocked) badge = `<span class="px-2 py-0.5 rounded bg-cyber-red/15 text-cyber-red text-[10px] font-bold">VERROUILLÉE</span>`;
+
+        return `
+          <div class="p-4 rounded-xl bg-slate-950/80 border ${isDone ? "border-cyber-green/40" : isLocked ? "border-cyber-red/40" : "border-slate-800"} flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="font-display text-xs font-bold text-slate-400">TOUR ${item.tour}</span>
+                ${badge}
+              </div>
+              <h3 class="font-bold text-white text-sm">${meta.name}</h3>
+              <p class="text-xs text-slate-400 mt-1">📍 ${item.room}</p>
+              <p class="text-xs text-slate-400">👥 Avec : <span class="text-cyber-cyan font-bold">${item.partner}</span></p>
+            </div>
+            <div>
+              ${(!isLocked || isPreview) ? `
+                <button onclick="openTask(${idx})" class="w-full py-2.5 rounded-xl bg-cyber-cyan/15 border border-cyber-cyan/50 text-cyber-cyan font-bold text-xs uppercase hover:bg-cyber-cyan/25 transition">
+                  ${isDone ? "Revoir" : "Lancer l'épreuve"}
+                </button>
+              ` : `
+                <button onclick="promptUnlockTour(${idx})" class="w-full py-2.5 rounded-xl bg-cyber-red/10 border border-cyber-red/40 text-cyber-red font-bold text-xs uppercase">
+                  🔒 Déverrouiller (MJ)
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const rewardHtml = unlockedReward ? `
+        <div class="mt-6 p-6 rounded-2xl bg-gradient-to-br from-emerald-950/60 to-slate-950 border border-cyber-green/50 text-center box-glow-cyan">
+          <div class="text-xs text-cyber-green font-bold tracking-widest uppercase mb-2">FRAGMENT DÉBLOQUÉ</div>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+            <div>
+              <div class="text-[11px] text-slate-400 uppercase">Ta lettre</div>
+              <div class="font-display text-6xl font-black text-white neon-green">${info.letter}</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400 uppercase mb-1">Position</div>
+              ${renderClockSVG(info.pos)}
+            </div>
+          </div>
+        </div>
+      ` : `
+        <div class="mt-6 p-4 rounded-xl bg-slate-900/60 border border-slate-800 text-center text-xs text-slate-400">
+          Réussis au moins <strong class="text-cyber-cyan">7 épreuves sur 9</strong> pour débloquer ta lettre secrète (${completedCount}/9).
+        </div>
+      `;
+
+      container.innerHTML = `
+        <div class="w-full max-w-4xl mx-auto bg-cyber-panel/95 border border-slate-800 rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4 mb-5">
+            <div>
+              <h1 class="font-display text-xl sm:text-2xl font-bold text-white">FEUILLE DE ROUTE // <span class="text-cyber-cyan">${name}</span></h1>
+              <p class="text-xs text-slate-400 mt-0.5">9 tours en binôme • 2 erreurs tolérées (7/9 requis).</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${cards}</div>
+          ${rewardHtml}
+        </div>
+      `;
+    }
+
+    function promptUnlockTour(idx) {
+      const modal = document.getElementById("mj-modal");
+      document.getElementById("mj-modal-content").innerHTML = `
+        <form onsubmit="unlockTourWithPin(event, ${idx})" class="space-y-3 text-center">
+          <p class="text-xs text-slate-300">Code MJ requis pour déverrouiller le Tour ${idx + 1}.</p>
+          <input id="unlock-pin" type="password" maxlength="4" class="w-40 p-2.5 rounded-xl bg-slate-950 border border-cyber-amber/50 text-center font-bold text-cyber-amber tracking-widest outline-none" />
+          <div><button type="submit" class="px-5 py-2 rounded-xl bg-cyber-amber text-slate-950 font-bold text-xs">DÉVERROUILLER</button></div>
+        </form>
+      `;
+      modal.classList.remove("hidden");
+    }
+
+    function unlockTourWithPin(e, idx) {
+      e.preventDefault();
+      if (document.getElementById("unlock-pin").value.trim() !== MJ_PIN) {
+        showToast("Code invalide.", "error");
+        return;
+      }
+      state.lockedTours = state.lockedTours.filter(i => i !== idx);
+      saveState();
+      closeMjModal();
+      showToast(`Tour ${idx + 1} déverrouillé.`, "success");
+      render();
+    }
+
+    // =========================================================
+    // 6. ÉPREUVES EN MIROIR & TIMER 2:30
+    // =========================================================
+    function openTask(idx) {
+      currentTourIndex = idx;
+      state.calcDisplay = "0";
+      state.mazePos = 0;
+      state.cells = [];
+      state.seq = 0;
+      state.activeTour = idx;
+      saveState();
+      resetMissionTimer();
+      appView = "task";
+      render();
+      startMissionTimer();
+    }
+
+    function leaveTask(lockIt = true) {
+      state.activeTour = null;
+      saveState();
+      stopMissionTimer();
+      if (lockIt && !mjPreviewAgent && !state.lockedTours.includes(currentTourIndex)) {
+        state.lockedTours.push(currentTourIndex);
+        saveState();
+      }
+      appView = "dashboard";
+      render();
+    }
+
+    function completeTask() {
+      state.activeTour = null;
+      saveState();
+      stopMissionTimer();
+      if (!mjPreviewAgent) {
+        if (!state.completedTours.includes(currentTourIndex)) state.completedTours.push(currentTourIndex);
+        if (!state.lockedTours.includes(currentTourIndex)) state.lockedTours.push(currentTourIndex);
+        saveState();
+      }
+      showToast("Épreuve VALIDÉE !", "success");
+      appView = "dashboard";
+      render();
+    }
+
+    function resetMissionTimer() { stopMissionTimer(); missionSeconds = MISSION_DURATION; }
+    function stopMissionTimer() { clearInterval(missionInterval); missionInterval = null; }
+    function startMissionTimer(resume) {
+      stopMissionTimer();
+      if (!resume || !state.deadline) { state.deadline = Date.now() + MISSION_DURATION * 1000; saveState(); }
+      const end = state.deadline;
+      const tick = () => {
+        missionSeconds = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+        renderMissionTimerUI();
+        if (!missionSeconds) { leaveTask(true); showToast("Temps écoulé : épreuve verrouillée.", "error"); }
+      };
+      missionInterval = setInterval(tick, 500);
+      tick();
+    }
+
+    function renderMissionTimerUI() {
+      const display = document.getElementById("mission-timer-display");
+      const btn = document.getElementById("mission-timer-btn");
+      if (display) {
+        display.textContent = formatTime(missionSeconds);
+        display.className = `font-display text-xl sm:text-2xl font-black tracking-widest ${missionSeconds <= 30 ? "text-cyber-red neon-red" : "text-cyber-amber neon-amber"}`;
+      }
+    }
+
+    function promptRestartMissionTimer() {
+      const modal = document.getElementById("mj-modal");
+      document.getElementById("mj-modal-content").innerHTML = `
+        <form onsubmit="restartMissionTimerWithPin(event)" class="space-y-3 text-center">
+          <p class="text-xs text-slate-300">Code MJ pour remettre le timer à 2:30.</p>
+          <input id="restart-pin" type="password" maxlength="4" class="w-40 p-2.5 rounded-xl bg-slate-950 border border-cyber-amber/50 text-center font-bold text-cyber-amber tracking-widest outline-none" />
+          <div><button type="submit" class="px-5 py-2 rounded-xl bg-cyber-amber text-slate-950 font-bold text-xs">RÉINITIALISER</button></div>
+        </form>
+      `;
+      modal.classList.remove("hidden");
+    }
+
+    function restartMissionTimerWithPin(e) {
+      e.preventDefault();
+      if (document.getElementById("restart-pin").value.trim() !== MJ_PIN) { showToast("Code invalide.", "error"); return; }
+      closeMjModal();
+      startMissionTimer();
+    }
+
+    function renderTask(container) {
+      const name = getActiveAgentName();
+      const item = SCHEDULES[name][currentTourIndex];
+      const meta = TASK_META[item.task];
+
+      // Chaîne : je résous mon énigme grâce au suivant, et j'aide le précédent
+      const m = item.members, i = m.indexOf(name), tour = item.tour;
+      const next = m[(i + 1) % m.length], prev = m[(i + m.length - 1) % m.length];
+      const mine = seedOf(tour, name), theirs = seedOf(tour, prev);
+      const card = (title, html) => `<div class="p-4 mb-3 rounded-xl bg-slate-950 border border-slate-700 text-center"><div class="text-xs text-cyber-cyan font-bold mb-2">${title}</div>${html}</div>`;
+      const form = (answer, hint) => `<form onsubmit="checkTextAnswer(event, '${answer}')" class="flex gap-2"><input id="task-answer" type="text" placeholder="${hint}" class="flex-1 min-w-0 px-3 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-bold uppercase text-center outline-none" required /><button type="submit" class="px-4 rounded-xl bg-cyber-green text-slate-950 font-bold text-xs">Valider</button></form>`;
+      const btn = "py-3 rounded-lg bg-slate-800 text-white font-bold";
+      let bodyHtml = "";
+
+      if (item.task === 1) {
+        const own = runes(mine);
+        bodyHtml = card(`Tes runes : décris-les à ${next}, qui a leurs chiffres`, `<div class="flex justify-center gap-4">${own.code.map(runeSVG).join("")}</div>`)
+          + card(`Table pour les runes de ${prev} (attention aux jumelles)`, `<div class="grid grid-cols-4 gap-2">${runes(theirs).legend.map(([g, d]) => `<div class="flex flex-col items-center bg-slate-900 rounded">${runeSVG(g)}<b class="text-white text-lg">${d}</b></div>`).join("")}</div>`)
+          + form(own.answer, "Ton code à 4 chiffres");
+      } else if (item.task === 2) {
+        bodyHtml = card(`Dicte ce calcul à ${prev}`, `<div class="text-white font-bold text-lg">${calc(theirs).text}</div>`)
+          + card(`Ta calculatrice : ${next} te dicte ton calcul`, `<div id="calc-screen" class="p-2 mb-2 bg-black text-right text-cyber-cyan overflow-x-auto">${state.calcDisplay}</div><div class="grid grid-cols-4 gap-1">${["(",")","^","C","7","8","9","/","4","5","6","*","1","2","3","-","0","=","+"].map(k => `<button type="button" onclick="calcPress('${k}')" class="${btn}">${k}</button>`).join("")}</div>`)
+          + form(calc(mine).answer, "Ton résultat");
+      } else if (item.task === 3) {
+        bodyHtml = card(`Carte de ${prev} : guide-le de D à S`, mazeSVG(maze(theirs)))
+          + card(`Ton pion : ${next} voit tes murs`, `<div id="maze" class="grid grid-cols-5 gap-1 max-w-[240px] mx-auto mb-3">${mazeGrid()}</div><div class="grid grid-cols-4 gap-2">${[["←",-1],["↑",-5],["↓",5],["→",1]].map(([a, d]) => `<button type="button" onclick="move(${d}, ${mine})" class="${btn}">${a}</button>`).join("")}</div>`);
+      } else if (item.task === 4) {
+        const word = wordOf(tour, name);
+        bodyHtml = card(`Ton signal : répète-le à ${next} (« ti » court, « ta » long)`, `<div class="flex justify-center gap-2"><button type="button" onclick="playMorse('${word}', 0.8)" class="px-4 ${btn}">▶ Écouter</button><button type="button" onclick="playMorse('${word}', 0.45)" class="px-4 ${btn}">🐢 Lent</button></div>`)
+          + card(`Table de décodage pour ${prev}`, `<div class="grid grid-cols-4 gap-1 text-xs">${Object.entries(MORSE_DICT).filter(([l]) => !word.includes(l)).map(([l, c]) => `<div class="bg-slate-900 rounded p-1"><b class="text-white">${l}</b> <span class="text-cyber-cyan">${c}</span></div>`).join("")}</div>`)
+          + form(word, "Ton mot de 4 lettres");
+      } else if (item.task === 5) {
+        const w = wires(tour, name);
+        bodyHtml = card(`Manuel pour les fils de ${prev} (1re règle vraie)`, bookOf(tour, prev).map((x, k) => `<p class="text-xs text-cyber-amber text-left mb-1">${k + 1}. ${x[0]}</p>`).join(""))
+          + card(`Tes fils : ${next} a ton manuel`, w.list.map((c, k) => `<button type="button" id="wire-${k+1}" onclick="cutWire(${k+1}, ${w.correct})" class="w-full h-10 mb-2 rounded-lg text-white text-xs font-bold" style="background:${COLORS[c]}">FIL ${k+1} : ${c}</button>`).join(""));
+      } else if (item.task === 7) {
+        bodyHtml = card(`Mime ces 3 actions à ${prev}, dans l'ordre, sans un son`, `<b class="text-white">${mime(theirs).picks.join(" → ")}</b>`)
+          + card(`Touche les 3 actions que mime ${next}, dans l'ordre`, `<div class="grid grid-cols-3 gap-1 text-xs">${mime(mine).grid.map(w => `<button type="button" onclick="tapAction('${w}', ${mine})" class="${btn}">${w}</button>`).join("")}</div>`);
+      } else if (item.task === 8) {
+        bodyHtml = card(`Motif de ${prev} : décris-le sans montrer`, gridHTML(pattern(theirs)))
+          + card(`Ta grille : reproduis le motif que décrit ${next}`, gridHTML(state.cells, true) + `<button type="button" onclick="checkGrid(${mine})" class="mt-3 px-6 ${btn}">Valider</button>`);
+      } else if (item.task === 9) {
+        const lines = a => a.map(x => `<p class="text-white font-bold">${x}</p>`).join("");
+        bodyHtml = card("Tes indices (ton code a 4 chiffres)", lines(vault(mine).sums))
+          + card(`Indices à lire à ${prev}`, lines(vault(theirs).diffs))
+          + form(vault(mine).code, "Ton code");
+      } else if (item.task === 10) {
+        const [word, banned] = TABOO[AGENTS[prev].pos - 1];
+        bodyHtml = card(`Fais deviner à ${prev}`, `<b class="text-2xl text-white">${word}</b><p class="text-xs text-cyber-red mt-2">Interdits : ${banned}</p>`)
+          + card(`Devine le mot que te fait deviner ${next}`, "") + form(TABOO[AGENTS[name].pos - 1][0], "Ton mot");
+      } else {
+        bodyHtml = card("Posez vos téléphones face cachée", `<p class="text-sm text-white">Au top du MJ, sans montre ni comptage à voix haute, lève la main quand tu penses que <b>20,27 secondes</b> sont passées. Marge : 2 secondes, 3 essais.</p>`)
+          + form(MJ_PIN, "Validation MJ").replace('type="text"', 'type="password"');
+      }
+
+      container.innerHTML = `
+        <div class="w-full max-w-3xl mx-auto bg-cyber-panel/95 border border-slate-800 rounded-2xl p-5 sm:p-6 box-glow-cyan">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 mb-4 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="flex items-center gap-3">
+              <span class="text-[11px] text-slate-400 uppercase font-bold">Chrono</span>
+              <span id="mission-timer-display" class="font-display text-xl sm:text-2xl font-black text-cyber-amber neon-amber tracking-widest">${formatTime(missionSeconds)}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="promptRestartMissionTimer()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-bold">↻ MJ</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+            <div>
+              <div class="text-[11px] text-cyber-cyan font-bold uppercase">TOUR ${item.tour} • ${item.room} • Avec ${item.partner}</div>
+              <h2 class="font-display text-lg sm:text-xl font-bold text-white">${meta.name}</h2>
+            </div>
+            <button onclick="leaveTask(true)" class="px-3 py-1.5 rounded-lg bg-cyber-red/15 border border-cyber-red/50 text-cyber-red text-[11px] font-bold">Quitter</button>
+          </div>
+          ${bodyHtml}
+        </div>
+      `;
+    }
+
+    function checkTextAnswer(e, expected) {
+      e.preventDefault();
+      const val = document.getElementById("task-answer").value.trim().toUpperCase();
+      if (val === expected.toUpperCase()) completeTask();
+      else showToast("Réponse incorrecte.", "error");
+    }
+
+    function calcPress(key) {
+      if (key === "C") state.calcDisplay = "0";
+      else if (key === "=") {
+        try {
+          const expr = state.calcDisplay.replace(/[^0-9+\-*/().^]/g, "").replace(/\^/g, "**");
+          const res = Function(`"use strict";return (${expr})`)();
+          state.calcDisplay = String(Number.isFinite(res) ? res : "ERR");
+        } catch { state.calcDisplay = "ERR"; }
+      } else {
+        state.calcDisplay = (state.calcDisplay === "0" || state.calcDisplay === "ERR") ? key : state.calcDisplay + key;
+      }
+      const scr = document.getElementById("calc-screen");
+      if (scr) scr.textContent = state.calcDisplay;
+    }
+
+    function playMorse(word, speed = 1) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const dot = 0.11 / speed;
+        let t = ctx.currentTime + 0.05;
+        const beep = (dur) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = 680;
+          gain.gain.setValueAtTime(0.2, t);
+          gain.gain.setValueAtTime(0, t + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur);
+          t += dur + dot;
+        };
+        for (const ch of word.toUpperCase()) {
+          for (const sym of (MORSE_DICT[ch] || "")) {
+            if (sym === ".") beep(dot);
+            else if (sym === "-") beep(dot * 3);
+          }
+          t += dot * 3;
+        }
+        showToast("Signal Morse en cours...", "info");
+      } catch { showToast("Audio bloqué.", "error"); }
+    }
+
+    function cutWire(id, correctId) {
+      const el = document.getElementById(`wire-${id}`);
+      if (el) el.classList.add("wire-cut");
+      if (id === correctId) completeTask();
+      else showToast("Mauvais fil !", "error");
+    }
+
+    // =========================================================
+    // 7. TERMINAL BOMBE (TABLETTE)
+    // =========================================================
+    function openBombMode() { stopFireworks(); appView = "bomb"; render(); }
+
+    function renderBomb(container) {
+      if (bombStatus === "win") {
+        container.innerHTML = `
+          <div class="w-full max-w-2xl mx-auto p-10 rounded-3xl bg-emerald-950/80 border-2 border-cyber-green text-center box-glow-cyan">
+            <div class="font-display text-4xl sm:text-6xl font-black text-cyber-green neon-green mb-4">2027 SAUVÉ !</div>
+            <p class="text-white text-sm sm:text-lg mb-6">Code accepté : <strong class="tracking-widest text-cyber-cyan">${FINAL_WORD}</strong></p>
+          </div>`;
+        return;
+      }
+      if (bombStatus === "lose") {
+        container.innerHTML = `
+          <div class="w-full max-w-2xl mx-auto p-10 rounded-3xl bg-red-950/90 border-2 border-cyber-red text-center box-glow-red animate-glitch">
+            <div class="font-display text-4xl sm:text-6xl font-black text-cyber-red neon-red mb-4">ÉCHEC CRITIQUE</div>
+            <p class="text-white text-sm sm:text-lg mb-6">Le temps s'est arrêté.</p>
+          </div>`;
+        return;
+      }
+      container.innerHTML = `
+        <div class="w-full max-w-3xl mx-auto p-6 sm:p-10 rounded-3xl bg-cyber-panel/95 border-2 border-cyber-red/60 text-center box-glow-red">
+          <div class="text-xs text-cyber-red font-bold tracking-[0.3em] uppercase mb-2">TERMINAL BOMBE // 2027</div>
+          <div id="bomb-timer" onclick="if (!bombRunning && bombSeconds === BOMB_DURATION) toggleBombTimer()" class="cursor-pointer select-none font-display text-6xl sm:text-8xl font-black text-cyber-red neon-red tracking-wider my-4">${formatTime(bombSeconds)}</div>
+          <form onsubmit="submitFinalCode(event)" class="max-w-md mx-auto space-y-4">
+            <div class="text-xs text-slate-400">Essais restants : <strong class="text-cyber-amber text-sm">${bombAttempts} / 2</strong></div>
+            <input id="final-code-input" type="text" maxlength="9" autocomplete="off" placeholder="CODE À 9 LETTRES"
+              class="w-full px-4 py-4 rounded-2xl bg-slate-950 border-2 border-cyber-cyan/50 text-center font-display text-2xl font-bold text-white tracking-[0.25em] uppercase outline-none" required />
+            <button type="submit" class="w-full py-4 rounded-2xl bg-cyber-red hover:bg-red-500 text-white font-display font-bold tracking-widest uppercase">DÉSAMORCER</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function toggleBombTimer() {
+      if (bombRunning) { clearInterval(bombInterval); bombInterval = null; bombRunning = false; }
+      else {
+        bombRunning = true;
+        bombInterval = setInterval(() => {
+          bombSeconds--;
+          if (bombSeconds <= 0) { bombSeconds = 0; clearInterval(bombInterval); bombRunning = false; bombStatus = "lose"; render(); return; }
+          const el = document.getElementById("bomb-timer");
+          if (el) el.textContent = formatTime(bombSeconds);
+        }, 1000);
+      }
+      const btn = document.getElementById("bomb-start-btn");
+      if (btn) btn.textContent = bombRunning ? "Pause" : "Start";
+    }
+
+    function resetBomb() {
+      clearInterval(bombInterval); bombInterval = null; bombRunning = false;
+      bombSeconds = BOMB_DURATION; bombAttempts = 2; bombStatus = "active";
+      stopFireworks(); render();
+    }
+
+    function submitFinalCode(e) {
+      e.preventDefault();
+      const val = document.getElementById("final-code-input").value.trim().toUpperCase();
+      if (val === FINAL_WORD) { clearInterval(bombInterval); bombRunning = false; bombStatus = "win"; render(); startFireworks(); }
+      else {
+        bombAttempts--;
+        if (bombAttempts <= 0) { clearInterval(bombInterval); bombRunning = false; bombStatus = "lose"; }
+        else showToast(`CODE ERRONÉ ! ${bombAttempts} essai restant.`, "error");
+        render();
+      }
+    }
+
+    // =========================================================
+    // 8. PANNEAU MJ (SANS INDICE) & CARTES À IMPRIMER
+    // =========================================================
+    function openMjPrompt() {
+      const modal = document.getElementById("mj-modal");
+      document.getElementById("mj-modal-content").innerHTML = `
+        <form onsubmit="unlockMj(event)" class="space-y-4 text-center py-4">
+          <input id="mj-pin" type="password" maxlength="6" autocomplete="off"
+            class="w-48 p-3 rounded-xl bg-slate-950 border border-cyber-amber/50 text-center font-bold text-cyber-amber tracking-[0.3em] outline-none" />
+          <div><button type="submit" class="px-6 py-2.5 rounded-xl bg-cyber-amber text-slate-950 font-bold text-xs uppercase">VALIDER</button></div>
+        </form>
+      `;
+      modal.classList.remove("hidden");
+    }
+
+    function unlockMj(e) {
+      e.preventDefault();
+      if (document.getElementById("mj-pin").value.trim() !== MJ_PIN) {
+        showToast("Accès refusé.", "error");
+        return;
+      }
+      openMjDashboard();
+    }
+
+    function openMjDashboard() {
+      const modal = document.getElementById("mj-modal");
+      const rows = Object.entries(AGENTS).map(([name, info]) => `
+        <tr class="border-b border-slate-800">
+          <td class="py-2 font-bold text-white">${name}</td>
+          <td class="py-2 text-cyber-cyan font-mono">${info.pass}</td>
+          <td class="py-2 text-cyber-amber font-bold text-center">${info.letter} (${info.pos})</td>
+          <td class="py-2 text-right">
+            <button onclick="previewAgentPage('${name}')" class="px-2.5 py-1 rounded-lg bg-cyber-cyan/15 border border-cyber-cyan/40 text-cyber-cyan text-[10px] font-bold">Voir</button>
+          </td>
+        </tr>
+      `).join("");
+
+      const label = (t, room) => `${TASK_META[t].name} (${room})`;
+      const routes = Object.keys(AGENTS).map(n => `<details class="border border-slate-800 rounded-lg p-2"><summary class="font-bold text-white">${n}</summary>${SCHEDULES[n].map(x => `<p class="mt-1 text-slate-300">T${x.tour} · ${label(x.task, x.room)} avec <b class="text-cyber-cyan">${x.partner}</b></p>`).join("")}</details>`).join("");
+      const rounds = ROUNDS.map((g, r) => `<details class="border border-slate-800 rounded-lg p-2"><summary class="font-bold text-white">Tour ${r + 1}${" · tu joues avec " + g.find(x => x[0] === 6)[1][0]}</summary>${g.map(([t, m, room]) => `<p class="mt-1 text-slate-300">${label(t, room)} : ${m.join(", ")}</p>`).join("")}</details>`).join("");
+
+      document.getElementById("mj-modal-content").innerHTML = `
+        <div class="space-y-4 text-xs">
+          <div class="grid grid-cols-2 gap-2"><button onclick="toggleBombTimer(); closeMjModal();" class="py-3 rounded-xl border border-cyber-red text-cyber-red font-bold">Bombe : pause / reprise</button><button onclick="resetBomb(); closeMjModal();" class="py-3 rounded-xl border border-slate-600 text-slate-200 font-bold">Bombe : reset 30:00</button></div>
+          <button onclick="mjChrono(this)" class="w-full py-3 rounded-xl border border-cyber-amber text-cyber-amber font-bold">Chrono E6 : démarrer (cible 20,27 s)</button>
+          <div class="space-y-1"><div class="font-bold text-cyber-amber">Trajet de chaque agent</div>${routes}</div>
+          <div class="space-y-1"><div class="font-bold text-cyber-amber">Vue par tour</div>${rounds}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button onclick="closeMjModal(); openBombMode();" class="py-3 px-3 rounded-xl bg-cyber-red/20 border border-cyber-red text-cyber-red font-display font-bold uppercase">Terminal Bombe</button>
+            <button onclick="closeMjModal(); openPrintCards();" class="py-3 px-3 rounded-xl bg-cyber-cyan/20 border border-cyber-cyan text-cyber-cyan font-display font-bold uppercase">Cartes Agents</button>
+            <button onclick="resetLocalSession()" class="py-3 px-3 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-bold uppercase">Reset Session</button>
+          </div>
+          <div>
+            <div class="font-bold text-cyber-amber uppercase mb-2">Supervision Agents • Mot final : <span class="text-white tracking-widest">${FINAL_WORD}</span></div>
+            <table class="w-full text-left">
+              <thead><tr class="border-b border-slate-700 text-slate-400"><th>Agent</th><th>Code</th><th class="text-center">Lettre</th><th class="text-right">Feuille</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      modal.classList.remove("hidden");
+    }
+
+    let chronoStart = 0;
+    function mjChrono(b) {
+      if (!chronoStart) { chronoStart = Date.now(); b.textContent = "En cours… toucher à chaque main levée"; b.ondblclick = () => { chronoStart = 0; b.textContent = "Chrono E6 : démarrer"; }; return; }
+      b.textContent = ((Date.now() - chronoStart) / 1000).toFixed(2) + " s · double-tap pour remettre à zéro";
+    }
+
+    function openPrintCards() {
+      const grid = document.getElementById("print-cards-grid");
+      grid.innerHTML = Object.entries(AGENTS).map(([name, info]) => `
+        <div class="print-card p-6 rounded-2xl border-2 border-dashed border-cyber-cyan/60 bg-slate-900/90 text-center flex flex-col items-center justify-between gap-3">
+          <svg viewBox="0 0 60 60" class="w-10 h-10 text-cyber-cyan print:text-black">
+            <circle cx="30" cy="30" r="24" fill="none" stroke="currentColor" stroke-width="2" />
+            <line x1="30" y1="30" x2="30" y2="14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="30" y1="30" x2="42" y2="36" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <div>
+            <div class="text-[10px] tracking-[0.25em] uppercase text-slate-400">CHRONOS-0 // 2027</div>
+            <div class="font-display text-xl font-black text-white mt-1">AGENT ${name.toUpperCase()}</div>
+          </div>
+          <div class="w-full py-2 rounded-xl bg-black/50 border border-slate-700">
+            <div class="text-[10px] text-slate-400 uppercase">Code d'accès</div>
+            <div class="font-mono text-2xl font-black text-cyber-amber tracking-[0.25em]">${info.pass}</div>
+          </div>
+        </div>
+      `).join("");
+      document.getElementById("print-cards-overlay").classList.remove("hidden");
+    }
+
+    function closePrintCards() { document.getElementById("print-cards-overlay").classList.add("hidden"); }
+    function previewAgentPage(name) { closeMjModal(); mjPreviewAgent = name; appView = "dashboard"; render(); }
+    function resetLocalSession() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state.agent = null; state.lockedTours = []; state.completedTours = [];
+      mjPreviewAgent = null; appView = "home"; closeMjModal(); render();
+    }
+    function closeMjModal() { document.getElementById("mj-modal").classList.add("hidden"); }
+
+    // =========================================================
+    // 9. FEUX D'ARTIFICE (CANVAS)
+    // =========================================================
+    let fwAnim = null, particles = [];
+    function startFireworks() {
+      const canvas = document.getElementById("fireworks-canvas");
+      if (!canvas) return;
+      canvas.classList.remove("hidden");
+      const ctx = canvas.getContext("2d");
+      const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+      resize();
+      window.addEventListener("resize", resize);
+      const colors = ["#00f0ff", "#ffb000", "#00ff88", "#ff2a55", "#ffffff"];
+      let frame = 0;
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (frame % 35 === 0) {
+          const x = Math.random() * canvas.width, y = Math.random() * (canvas.height * 0.55);
+          const col = colors[Math.floor(Math.random() * colors.length)];
+          for (let i = 0; i < 36; i++) {
+            const ang = (Math.PI * 2 * i) / 36, spd = Math.random() * 4 + 1.5;
+            particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, col });
+          }
+        }
+        frame++;
+        particles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.life -= 0.015;
+          ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.col;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill();
+        });
+        particles = particles.filter(p => p.life > 0);
+        fwAnim = requestAnimationFrame(loop);
+      }
+      if (fwAnim) cancelAnimationFrame(fwAnim);
+      loop();
+    }
+    function stopFireworks() {
+      if (fwAnim) cancelAnimationFrame(fwAnim);
+      fwAnim = null; particles = [];
+      const canvas = document.getElementById("fireworks-canvas");
+      if (canvas) canvas.classList.add("hidden");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => { loadState(); render(); if (appView === "task") startMissionTimer(true); });
+  </script>
+</body>
+</html>
